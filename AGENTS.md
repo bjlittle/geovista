@@ -146,6 +146,7 @@ Every Python file must begin with this header, and include `from __future__ impo
   alone, and `mypy`'s `python_version`, the `floors` and `floors-docs` environments and the `floors-pypi` action the **oldest**, so a bump missing any of them leaves that one behind.
 - **Dependencies**: core deps in `requirements/pypi-core.txt`; optional groups in `requirements/pypi-optional-*.txt`, each line carrying its pixi floor (`>=F,<C`). Pixi deps mirrored in `pyproject.toml`, each capped below its next major version, or its next minor before 1.0 (`>=5.0.4,<6`, `>=0.3.1,<0.4`).
 - **CRS coordinates**: PROJ gives and takes geographic axes declared in radians in degrees. Reuse `geovista.transform._angles` for effective angular units, rather than the declared unit factor (#2841). `np.vstack` discards masks even when it returns a `MaskedArray`; fill missing mesh positions with NaN before arithmetic (#2844).
+- **On/off environment variables** are on only for `true`, in any case: `os.environ.get(name, "false").lower() == "true"`, as `pyvista` reads `PYVISTA_OFF_SCREEN` (#3042).
 - **Mesh data**: attach it by association, `mesh.point_data[name]` or `mesh.cell_data[name]`, never `mesh[name]`, which puts data that fits both on the points; and clean a mesh after its data is attached, as cleaning reorders cells, putting lines before polygons (#2908).
 
 ## Subdirectory Guides
