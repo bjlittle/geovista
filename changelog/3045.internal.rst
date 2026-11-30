@@ -1,0 +1,3 @@
+``geovista examples --all`` and ``--run-group`` now run their examples in one
+shared loop, instead of two copies that could drift apart. New tests cover the
+``examples`` command, which had none. (:user:`claude`)
