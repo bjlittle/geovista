@@ -105,10 +105,10 @@ Notable third-party environment variables that influence the behaviour of
     | :guilabel:`CI`                       | ``Platform``  | Default environment variable set on a `GitHub Action`_  |
     |                                      |               | runner.                                                 |
     +--------------------------------------+---------------+---------------------------------------------------------+
-    | :guilabel:`EAGER_IMPORT`             | ``User``      | Set to any value other than ``0`` to **disable** lazy   |
-    |                                      |               | loading of ``geovista`` subpackages and external        |
-    |                                      |               | libraries. Note that this includes ``false``, so leave  |
-    |                                      |               | it unset to keep lazy loading.                          |
+    | :guilabel:`EAGER_IMPORT`             | ``User``      | Set to a non-empty value other than ``0`` to            |
+    |                                      |               | **disable** lazy loading of ``geovista`` subpackages    |
+    |                                      |               | and external libraries. Note that this includes         |
+    |                                      |               | ``false``, so leave it unset to keep lazy loading.      |
     |                                      |               |                                                         |
     |                                      |               | Deferred imports are **enabled** by default in          |
     |                                      |               | ``geovista``.                                           |
