@@ -90,3 +90,8 @@ def test_a_lifted_mesh_records_its_globe(radius):
     np.testing.assert_allclose(
         distance(result, mean=False), radius * (1 + ZLEVEL_SCALE), rtol=1e-6
     )
+
+
+def test_not_cached():
+    """Nothing is cached, which every caller could then change."""
+    assert not hasattr(load, "cache_info")

@@ -14,7 +14,6 @@ Notes
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from functools import lru_cache
 from importlib.util import find_spec
 from typing import TYPE_CHECKING
 
@@ -22,7 +21,7 @@ from geopy.point import Point
 import lazy_loader as lazy
 
 from geovista.cache import CACHE, Decompress
-from geovista.common import LRU_CACHE_SIZE, StrEnumPlus
+from geovista.common import StrEnumPlus
 
 if TYPE_CHECKING:
     import netCDF4 as nc  # noqa: N813
@@ -205,7 +204,6 @@ def _cloud_amount_dataset(fname: str | CloudPreference) -> nc.Dataset:
     return nc.Dataset(resource)
 
 
-@lru_cache(maxsize=LRU_CACHE_SIZE)
 def cloud_amount(
     *,
     preference: str | CloudPreference | None = None,
@@ -275,7 +273,6 @@ def cloud_amount(
     )
 
 
-@lru_cache(maxsize=LRU_CACHE_SIZE)
 def dynamico() -> SampleUnstructuredXY:
     """Download and cache unstructured surface sample data.
 
@@ -310,7 +307,6 @@ def dynamico() -> SampleUnstructuredXY:
     )
 
 
-@lru_cache(maxsize=LRU_CACHE_SIZE)
 def fesom() -> SampleUnstructuredXY:
     """Download and cache unstructured surface sample data.
 
@@ -371,7 +367,6 @@ def fesom() -> SampleUnstructuredXY:
     )
 
 
-@lru_cache(maxsize=LRU_CACHE_SIZE)
 def fvcom_tamar() -> SampleUnstructuredXY:
     """Download and cache unstructured surface sample data.
 
@@ -418,7 +413,6 @@ def fvcom_tamar() -> SampleUnstructuredXY:
     )
 
 
-@lru_cache(maxsize=LRU_CACHE_SIZE)
 def icon_soil() -> SampleUnstructuredXY:
     """Download and cache unstructured surface sample data.
 
@@ -462,7 +456,6 @@ def icon_soil() -> SampleUnstructuredXY:
     )
 
 
-@lru_cache(maxsize=LRU_CACHE_SIZE)
 def _gungho_lam(fname: str) -> SampleUnstructuredXY:
     """Download and cache unstructured surface sample data.
 
@@ -574,7 +567,6 @@ def lam_new_zealand() -> SampleUnstructuredXY:
     return _gungho_lam("new_zealand.nc")
 
 
-@lru_cache(maxsize=LRU_CACHE_SIZE)
 def lam_pacific() -> SampleUnstructuredXY:
     """Download and cache unstructured surface sample data.
 
@@ -656,7 +648,6 @@ def lam_uk() -> SampleUnstructuredXY:
     return _gungho_lam("uk.nc")
 
 
-@lru_cache(maxsize=LRU_CACHE_SIZE)
 def lfric_orog() -> SampleUnstructuredXY:
     """Download and cache unstructured surface sample data.
 
@@ -701,7 +692,6 @@ def lfric_orog() -> SampleUnstructuredXY:
     )
 
 
-@lru_cache(maxsize=LRU_CACHE_SIZE)
 def lfric_sst() -> SampleUnstructuredXY:
     """Download and cache unstructured surface sample data.
 
@@ -746,7 +736,6 @@ def lfric_sst() -> SampleUnstructuredXY:
     )
 
 
-@lru_cache(maxsize=LRU_CACHE_SIZE)
 def lfric_winds() -> SampleVectorsXYUVW:
     """Download and cache unstructured 3D winds sample.
 
@@ -781,7 +770,6 @@ def lfric_winds() -> SampleVectorsXYUVW:
     return SampleVectorsXYUVW(lons, lats, u, v, w, name=name, units=units)
 
 
-@lru_cache(maxsize=LRU_CACHE_SIZE)
 def name_reykjanes() -> SampleGridXYZ:
     """Download and cache structured grid sample.
 
@@ -829,7 +817,6 @@ def name_reykjanes() -> SampleGridXYZ:
     return SampleGridXYZ(xs, ys, zs, data=data, name=name, poi=poi, units=units)
 
 
-@lru_cache(maxsize=LRU_CACHE_SIZE)
 def nemo_orca2() -> SampleStructuredXY:
     """Download and cache structured surface sample data.
 
@@ -862,7 +849,6 @@ def nemo_orca2() -> SampleStructuredXY:
     return SampleStructuredXY(lons, lats, data=data[0, 0], name=name, units=units)
 
 
-@lru_cache(maxsize=LRU_CACHE_SIZE)
 def nemo_orca2_gradient() -> SamplePointsXYZ:
     """Download and cache point-cloud sample data.
 
@@ -894,7 +880,6 @@ def nemo_orca2_gradient() -> SamplePointsXYZ:
     return SamplePointsXYZ(lons, lats, depth, data=depth, name=name, units=units)
 
 
-@lru_cache(maxsize=LRU_CACHE_SIZE)
 def oisst_avhrr_sst() -> SampleStructuredXY:
     """Download and cache structured surface sample data.
 
@@ -927,7 +912,6 @@ def oisst_avhrr_sst() -> SampleStructuredXY:
     return SampleStructuredXY(lons, lats, data=data[0, 0], name=name, units=units)
 
 
-@lru_cache(maxsize=LRU_CACHE_SIZE)
 def usgs_earthquakes() -> SamplePointsXYZ:
     """Download and cache the USGS HoloViz large earthquake dataset.
 
@@ -971,7 +955,6 @@ def usgs_earthquakes() -> SamplePointsXYZ:
     return SamplePointsXYZ(lons=lons, lats=lats, zlevel=zlevel, data=data)
 
 
-@lru_cache(maxsize=LRU_CACHE_SIZE)
 def ww3_global_smc(*, step: int | None = None) -> SampleUnstructuredXY:
     """Download and cache unstructured surface sample data.
 
@@ -1033,7 +1016,6 @@ def ww3_global_smc(*, step: int | None = None) -> SampleUnstructuredXY:
     )
 
 
-@lru_cache(maxsize=LRU_CACHE_SIZE)
 def ww3_global_tri() -> SampleUnstructuredXY:
     """Download and cache unstructured surface sample data.
 

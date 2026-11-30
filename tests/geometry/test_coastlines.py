@@ -7,6 +7,9 @@
 
 from __future__ import annotations
 
+import subprocess
+import sys
+
 import numpy as np
 import pytest
 
@@ -22,11 +25,11 @@ from geovista.globe import Globe
 
 def test_defaults(mocker):
     """Test expected defaults are honoured."""
-    mesh = mocker.sentinel.mesh
+    mesh = mocker.MagicMock()
     _ = mocker.patch("geovista.geometry.fetch_coastlines", return_value=mesh)
     _ = mocker.patch("geovista.geometry.resize")
     result = coastlines()
-    assert result == mesh
+    assert result is mesh.copy.return_value
 
     from geovista.geometry import fetch_coastlines  # noqa: PLC0415
 
@@ -41,7 +44,7 @@ def test_defaults(mocker):
 
 def test_resize_kwarg_pass_thru(mocker):
     """Test kwargs are passed thru to :func:`geovista.core.resize`."""
-    mesh = mocker.sentinel.mesh
+    mesh = mocker.MagicMock()
     resolution = mocker.sentinel.resolution
     globe = Globe(render_radius=2)
     zscale = mocker.sentinel.zscale
@@ -50,7 +53,7 @@ def test_resize_kwarg_pass_thru(mocker):
     _ = mocker.patch("geovista.geometry.resize")
     kwargs = {"globe": globe, "zscale": zscale, "zlevel": zlevel}
     result = coastlines(resolution=resolution, **kwargs)
-    assert result == mesh
+    assert result is mesh.copy.return_value
 
     from geovista.geometry import fetch_coastlines  # noqa: PLC0415
 
@@ -63,12 +66,12 @@ def test_resize_kwarg_pass_thru(mocker):
 
 def test_fetch_exception(mocker):
     """Test coastlines are loaded on cache fetch failure."""
-    mesh = mocker.sentinel.mesh
+    mesh = mocker.MagicMock()
     _ = mocker.patch("geovista.geometry.fetch_coastlines", side_effect=ValueError)
     _ = mocker.patch("geovista.geometry.load_coastlines", return_value=mesh)
     _ = mocker.patch("geovista.geometry.resize")
     result = coastlines()
-    assert result == mesh
+    assert result is mesh.copy.return_value
 
     from geovista.geometry import fetch_coastlines  # noqa: PLC0415
 
@@ -93,3 +96,21 @@ def test_a_lifted_mesh_records_its_globe(radius):
     np.testing.assert_allclose(
         distance(result, mean=False), radius * (1 + ZLEVEL_SCALE), rtol=1e-6
     )
+
+
+def test_each_call_returns_its_own_mesh():
+    """Moving the mesh of one call leaves the mesh of the next as it was."""
+    # outside pytest, since geovista disables its caches when pytest is imported
+    script = """
+import numpy as np
+from geovista.geometry import coastlines
+
+mesh = coastlines(resolution="110m")
+original = np.array(mesh.points)
+mesh.translate((0, 0, 1e6), inplace=True)
+assert np.array_equal(coastlines(resolution="110m").points, original)
+"""
+    result = subprocess.run(  # noqa: S603
+        [sys.executable, "-c", script], capture_output=True, text=True, check=False
+    )
+    assert result.returncode == 0, result.stderr
