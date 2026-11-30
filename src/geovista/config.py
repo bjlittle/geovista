@@ -13,8 +13,9 @@ The following :data:`resources` dictionary keys are defined:
 * ``cache_dir`` - The directory used to store :mod:`geovista.cache` assets.  The default
   configuration is based on the
   `XDG Base Directory Specification <https://specifications.freedesktop.org/basedir/latest/>`_
-  i.e., ``${XDG_CACHE_HOME}/geovista``.  Otherwise, the default is the ``geovista``
-  directory under :func:`platformdirs.user_cache_dir`.
+  i.e., ``${XDG_CACHE_HOME}/geovista``.  When ``XDG_CACHE_HOME`` is unset, empty or
+  a relative path, the default is the ``geovista`` directory under
+  :func:`platformdirs.user_cache_dir`.
 
 The :data:`resources` dictionary ``cache_dir`` may be overridden at a package
 **system** or **environment** level by creating a ``siteconfig.py`` file in the
@@ -46,11 +47,35 @@ from platformdirs import user_cache_dir
 
 __all__ = ["GEOVISTA_DISABLE_PLOT_THEME", "GEOVISTA_IMAGE_TESTING", "resources"]
 
-# see https://specifications.freedesktop.org/basedir/latest/
 
-resources: dict[str, Path] = {
-    "cache_dir": Path(os.environ.get("XDG_CACHE_HOME", user_cache_dir())) / __package__
-}
+def _cache_root() -> Path:
+    """Return the root directory of the default ``cache_dir``.
+
+    This is ``XDG_CACHE_HOME`` when it is an absolute path, and otherwise
+    :func:`platformdirs.user_cache_dir`. The
+    `XDG Base Directory Specification <https://specifications.freedesktop.org/basedir/latest/>`_
+    treats an empty or relative path as invalid, to be ignored.
+
+    Returns
+    -------
+    Path
+        The root directory of the default ``cache_dir``.
+
+    Notes
+    -----
+    .. versionadded:: 0.6.0
+
+    """
+    root = Path(os.environ.get("XDG_CACHE_HOME", ""))
+    if root.is_absolute():
+        return root
+    # an older platformdirs, such as the 4.3.8 floor, returns a relative
+    # XDG_CACHE_HOME as given on Unix, where the XDG default is "~/.cache"
+    fallback = Path(user_cache_dir())
+    return fallback if fallback.is_absolute() else Path.home() / ".cache"
+
+
+resources: dict[str, Path] = {"cache_dir": _cache_root() / __package__}
 """Resources configuration dictionary."""
 
 

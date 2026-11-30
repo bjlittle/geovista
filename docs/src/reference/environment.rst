@@ -135,6 +135,7 @@ Notable third-party environment variables that influence the behaviour of
     +--------------------------------------+---------------+---------------------------------------------------------+
     | :guilabel:`XDG_CACHE_HOME`           | ``User``      | Configures the root directory (absolute path) where     |
     |                                      |               | ``geovista`` resources will be downloaded and cached.   |
+    |                                      |               | An empty or relative path is ignored.                   |
     |                                      |               |                                                         |
     |                                      |               | Overridden by                                           |
     |                                      |               | :data:`~geovista.cache.GEOVISTA_CACHEDIR`.              |
