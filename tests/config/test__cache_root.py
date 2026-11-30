@@ -26,9 +26,11 @@ def test_absolute(monkeypatch, tmp_path):
 @pytest.mark.parametrize("value", ["", " ", "relative/dir"])
 def test_invalid(monkeypatch, value):
     """Test an empty or relative path is ignored, as the XDG specification asks."""
+    monkeypatch.delenv(NAME, raising=False)
+    expected = _cache_root()
     monkeypatch.setenv(NAME, value)
-    assert _cache_root() == Path(user_cache_dir())
-    assert _cache_root().is_absolute()
+    assert _cache_root() == expected
+    assert expected.is_absolute()
 
 
 def test_unset(monkeypatch):

@@ -67,7 +67,12 @@ def _cache_root() -> Path:
 
     """
     root = Path(os.environ.get("XDG_CACHE_HOME", ""))
-    return root if root.is_absolute() else Path(user_cache_dir())
+    if root.is_absolute():
+        return root
+    # an older platformdirs, such as the 4.3.8 floor, returns a relative
+    # XDG_CACHE_HOME as given on Unix, where the XDG default is "~/.cache"
+    fallback = Path(user_cache_dir())
+    return fallback if fallback.is_absolute() else Path.home() / ".cache"
 
 
 resources: dict[str, Path] = {"cache_dir": _cache_root() / __package__}
