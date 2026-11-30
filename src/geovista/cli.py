@@ -24,9 +24,8 @@ from click_default_group import DefaultGroup
 import lazy_loader as lazy
 
 from . import __version__
-from .cache import CACHE, DATA_VERSION, Decompress, pooch_mute
+from .cache import CACHE, Decompress, pooch_mute
 from .common import get_modules
-from .config import resources
 from .geoplotter import GeoPlotter
 from .report import Report
 
@@ -125,13 +124,12 @@ class Downloader:
         .. versionadded:: 0.1.0
 
         """
-        msg = "Are you sure you want to delete all cached geovista assets"
+        target = CACHE.abspath.parent
+        msg = f"Are you sure you want to delete all cached geovista assets in {target}"
         if click.confirm(f"\n{msg}?", abort=True):
-            target = resources["cache_dir"]
-
             if target.exists():
                 if target.is_symlink():
-                    rmtree(target.readlink())
+                    rmtree(target.resolve())
                     target.unlink()
                 else:
                     rmtree(target)
@@ -146,26 +144,40 @@ class Downloader:
         """Remove old cached assets except the current data version.
 
         Removes all versioned asset directories from the geovista cache directory
-        *except* the current :data:`DATA_VERSION` directory.
+        *except* the one the cache is using, which is
+        :data:`~geovista.cache.DATA_VERSION` unless
+        :data:`~geovista.cache.GEOVISTA_DATA_VERSION` overrides it. Nothing it
+        reaches through links is removed, nor any link on the way.
 
         Notes
         -----
         .. versionadded:: 0.6.0
 
         """
+        current = CACHE.abspath
         msg = (
-            "Are you sure you want to delete all cached geovista assets "
-            f"other than the current data version ({DATA_VERSION!r})"
+            "Are you sure you want to delete all cached geovista assets in "
+            f"{current.parent} other than the data version in use ({current.name!r})"
         )
         if not click.confirm(f"\n{msg}?", abort=True):
             return
 
-        asset_dirs = list(
-            filter(
-                lambda target: target.name != DATA_VERSION,
-                pathlib.Path(resources["cache_dir"]).glob("*/"),
+        # the version in use, each link it passes through, and the data it reaches
+        hops = [current]
+        while hops[-1].is_symlink() and len(hops) <= 40:  # Linux MAXSYMLINKS
+            hops.append(hops[-1].parent / hops[-1].readlink())
+        reach = [hop.parent.resolve() / hop.name for hop in hops[:-1]]
+        reach.append(hops[-1].resolve())
+
+        def in_use(target: pathlib.Path) -> bool:  # numpydoc ignore=GL08
+            resolved = target.resolve()
+            return resolved.is_relative_to(reach[-1]) or any(
+                path.is_relative_to(resolved) for path in reach
             )
-        )
+
+        asset_dirs = [
+            target for target in current.parent.glob("*/") if not in_use(target)
+        ]
 
         if not asset_dirs:
             click.echo("\nThere are no cached assets to delete.")
@@ -174,8 +186,8 @@ class Downloader:
         for target in asset_dirs:
             try:
                 if target.is_symlink():
-                    link_target = target.readlink()
-                    if link_target.exists() and link_target.name != DATA_VERSION:
+                    link_target = target.resolve()
+                    if link_target.exists():
                         rmtree(link_target)
                     target.unlink()
                 else:
