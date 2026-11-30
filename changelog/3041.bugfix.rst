@@ -1,0 +1,9 @@
+Fixed ``geovista download --clean`` and ``--tidy`` ignoring
+``GEOVISTA_CACHEDIR`` and ``GEOVISTA_DATA_VERSION``. With either set,
+``--clean`` deleted the default cache root, not the one in use, and ``--tidy``
+deleted the data version the cache was using. Both now work on the cache in
+use and name its root when asking to confirm. A link with a relative target is
+now followed from its own folder, where the working directory could lead either
+command to remove an unrelated folder. The environment variables page now says
+that ``GEOVISTA_CACHEDIR`` overrides ``XDG_CACHE_HOME``, not the other way
+round. (:user:`claude`)
