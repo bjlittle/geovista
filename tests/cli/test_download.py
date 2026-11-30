@@ -73,3 +73,34 @@ def test_clean(cache):
     assert not (cache / "links" / "geovista").is_symlink()
     assert not (cache / "store" / "geovista").exists()
     assert_decoys_kept(cache)
+
+
+@pytest.mark.parametrize(
+    "layout",
+    [
+        {"2026.9.0": "2026.10.2", "2026.10.2/data": None},
+        {"2026.9.0": "2026.8.0", "2026.8.0": "2026.7.0", "2026.7.0/data": None},
+        {"2026.9.0": "old/2026.9.0", "old/2026.9.0/data": None},
+        {"2026.9.0": "stash/link", "stash/link": "../../store", "../store/data": None},
+        {"2026.9.0/data": None, "2025.1.0": "2026.9.0/data"},
+    ],
+    ids=["sibling", "chain", "nested", "through", "into"],
+)
+def test_tidy_keeps_data_in_use(monkeypatch, tmp_path, layout):
+    """Tidy keeps what the version in use reaches, and every link on the way."""
+    root = tmp_path / "geovista"
+    (root / "2025.6.0").mkdir(parents=True)
+    for name, link in layout.items():
+        path = root / name
+        if link is None:
+            path.mkdir(parents=True)
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.symlink_to(link)
+    monkeypatch.setattr(CACHE, "path", root / "2026.9.0")
+
+    result = CliRunner().invoke(main, ["download", "--tidy"], input="y\n")
+
+    assert result.exit_code == 0, result.output
+    assert (root / "2026.9.0" / "data").is_dir()
+    assert not (root / "2025.6.0").exists()
