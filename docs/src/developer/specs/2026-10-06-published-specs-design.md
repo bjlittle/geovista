@@ -531,6 +531,7 @@ that block is a paragraph.
 | 8 | Figures: the check of §3.9 in `tests/test_spec_conventions.py` | ✅ landed (2026-11-17, {pull}`2980`) |
 | 9 | Figures read as MyST reads them, for the forms of item 6 of §8 | ✅ landed (2026-11-26, {pull}`3020`) |
 | 10 | The specifications index for a large collection: the settled specifications apart from those still moving, or a page for each family | 💡 candidate: the collection reaches 25 specifications |
+| 11 | Figures read as MyST reads them, for the forms of item 7 of §8 · 🔗 after row 9 | 📋 not started |
 
 `candidate` and `not started` are different states, which is why
 §3.6 separates them. A `not started` row is wanted and unscheduled.
@@ -704,6 +705,15 @@ that was taken from one that was dropped.
    Row 9 of §4 reads each of these forms as MyST does and takes a caption only from a
    paragraph, measured against myst-parser 5.1.0. The check now reports
    every fault of a figure, and that message names `{figure}`.
+7. **❓ Open** (🔎 2026-11-26, {pull}`3020` · 🎯 row 11 of §4 · 🎫 {issue}`3027`) — **The
+   figures check still reads some MyST differently from MyST.** The final review of row 9
+   found forms that item 6 didn't name. Four valid ways to write an option read as no alt
+   text, among them a space before the colon and a quoted key. A tab in a plain value, or a
+   `#` comment followed by a continuation line, reads as alt text where MyST rejects the
+   block, and the strict build fails on both. A body that opens with a table, a footnote
+   definition, a `+++` break or a lone `(name)=` target counts as a caption. The build
+   catches the first two, and nothing catches the others. The comment on `KEY` also says a
+   key ends at a colon and a space, when a tab or the end of the line ends one too.
 
 (docs-spec-9)=
 ## 9. References
