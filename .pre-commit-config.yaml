@@ -27,7 +27,7 @@ repos:
         additional_dependencies: ["validate-pyproject-schema-store[all]"]
 
   - repo: https://github.com/adamchainz/blacken-docs
-    rev: "1.20.0"
+    rev: "1.21.0"
     hooks:
       - id: blacken-docs
         # Limited to prose: "ruff format" owns the code blocks in Python
@@ -138,7 +138,7 @@ repos:
         # Forbid files which have a UTF-8 Unicode replacement character.
 
   - repo: https://github.com/python-jsonschema/check-jsonschema
-    rev: 0.39.0
+    rev: 0.40.0
     hooks:
       - id: check-dependabot
       - id: check-github-workflows
