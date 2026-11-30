@@ -152,3 +152,9 @@ Run: the strict incremental `sphinx-build` with `-E`, then `CI=true GALLIUM_DRIV
 Expected: the build succeeds, and the suite PASSES with no new skips.
 
 - [x] **Step 3: Push, confirm with `git ls-remote` (workflow rule 4.6), and ask for the pull request to be marked ready**
+
+## After the Final Review
+
+- **Fixed (re-graded Important):** the specification's prose claimed MyST's reading for every form, and now names the forms of item 6 of `docs spec §8` (`5fae8793`).
+- **Deferred to #3027:** four minors, recorded as item 7 of `docs spec §8` and owed by row 11 of `docs spec §4`. Four valid option forms read as no alt text, among them `alt :` and a quoted key; a tab in a plain value, or a `#` comment followed by a continuation line, reads as alt text where MyST rejects the block; a body opening with a table, a footnote definition, `+++` or a lone `(name)=` target counts as a caption; and the comment on `KEY` names only a colon and a space. Call 4 is wrong about `(name)=`: docutils skips a target, so a target followed by a paragraph has a caption.
+- **Codex round:** the deferred minors were left only in the pull request's prose. #3027, item 7 of `docs spec §8` and row 11 of `docs spec §4` now record them, and this section links the issue (workflow rules 2.8 and 4.5).
