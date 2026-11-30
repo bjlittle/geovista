@@ -105,9 +105,10 @@ Notable third-party environment variables that influence the behaviour of
     | :guilabel:`CI`                       | ``Platform``  | Default environment variable set on a `GitHub Action`_  |
     |                                      |               | runner.                                                 |
     +--------------------------------------+---------------+---------------------------------------------------------+
-    | :guilabel:`EAGER_IMPORT`             | ``User``      | Set this environment variable to **disable** lazy       |
+    | :guilabel:`EAGER_IMPORT`             | ``User``      | Set to any value other than ``0`` to **disable** lazy   |
     |                                      |               | loading of ``geovista`` subpackages and external        |
-    |                                      |               | libraries.                                              |
+    |                                      |               | libraries. Note that this includes ``false``, so leave  |
+    |                                      |               | it unset to keep lazy loading.                          |
     |                                      |               |                                                         |
     |                                      |               | Deferred imports are **enabled** by default in          |
     |                                      |               | ``geovista``.                                           |
@@ -117,8 +118,7 @@ Notable third-party environment variables that influence the behaviour of
     | :guilabel:`PYVISTA_BUILDING_GALLERY` | ``Developer`` | Set to ``true`` when building the documentation         |
     |                                      |               | `sphinx-gallery`_.                                      |
     +--------------------------------------+---------------+---------------------------------------------------------+
-    | :guilabel:`PYVISTA_OFF_SCREEN`       | ``User``      | Set this environment variable to enable off-screen      |
-    |                                      |               | rendering.                                              |
+    | :guilabel:`PYVISTA_OFF_SCREEN`       | ``User``      | Set to ``true`` to enable off-screen rendering.         |
     +--------------------------------------+---------------+---------------------------------------------------------+
     | :guilabel:`PYVISTA_PLOT_THEME`       | ``User``      | Set this environment variable to the name of a          |
     |                                      |               | registered `pyvista`_ plot theme to be loaded and       |
