@@ -529,7 +529,7 @@ that block is a paragraph.
 | 6 | Families: the Lineage and Children banner lines, the index grouped by family, and titles by topic | ✅ landed (2026-10-30, {pull}`2778`) |
 | 7 | Status in the index: the Status column of the namespace table, which the build writes from each roadmap (§3.8) | ✅ landed (2026-11-09, {pull}`2917`) |
 | 8 | Figures: the check of §3.9 in `tests/test_spec_conventions.py` | ✅ landed (2026-11-17, {pull}`2980`) |
-| 9 | Figures read as MyST reads them, for the forms of item 6 of §8 | ✅ landed (2026-11-26, {pull}`3020`) |
+| 9 | Figures read as MyST reads them, for the forms of item 6 of §8 | ✅ landed (2026-11-30, {pull}`3020`) |
 | 10 | The specifications index for a large collection: the settled specifications apart from those still moving, or a page for each family | 💡 candidate: the collection reaches 25 specifications |
 | 11 | Figures read as MyST reads them, for the forms of item 7 of §8 · 🔗 after row 9 | 📋 not started |
 
@@ -696,7 +696,7 @@ that was taken from one that was dropped.
    thing. A wrong prefix is the one mistake the transform cannot catch, since both anchors
    exist and either resolves, while what row 2 buys grows with the number of citations.
    Rows 2 to 4 now share the scale trigger of §4, decided while planning change 1.
-6. **🏁 Resolved** (2026-11-26, {pull}`3020` · 🔎 2026-11-17, {pull}`2980` · 🎫 {issue}`2983`) —
+6. **🏁 Resolved** (2026-11-30, {pull}`3020` · 🔎 2026-11-17, {pull}`2980` · 🎫 {issue}`2983`) —
    **The figures check read some valid MyST differently from MyST.** It read a YAML block of
    options as flat `key: value` lines, so an `alt` whose value was on the next line, or a
    block fenced with four dashes, read as no alt text. A list item or a comment opening a
