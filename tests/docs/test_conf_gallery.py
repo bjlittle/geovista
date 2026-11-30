@@ -106,7 +106,12 @@ def test_parallel(probe):
 
 def test_serial(probe):
     """Test the gallery is built serially on request."""
-    assert probe(GEOVISTA_SPHX_GLR_SERIAL="1")["parallel"] is False
+    assert probe(GEOVISTA_SPHX_GLR_SERIAL="true")["parallel"] is False
+
+
+def test_serial_only_for_true(probe):
+    """Test any value other than true leaves the gallery build parallel."""
+    assert probe(GEOVISTA_SPHX_GLR_SERIAL="1") == probe()
 
 
 def test_worker_off_screen(probe):

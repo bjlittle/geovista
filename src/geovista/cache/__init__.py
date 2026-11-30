@@ -23,7 +23,7 @@ from typing import TYPE_CHECKING, Any
 
 import pooch
 
-from geovista.config import resources
+from geovista.config import _env_flag, resources
 
 __all__ = [
     "BASE_URL",
@@ -72,9 +72,7 @@ CACHE: pooch.Pooch = pooch.create(
 )
 """Cache manager for :mod:`geovista` resources."""
 
-GEOVISTA_POOCH_MUTE: bool = (
-    os.environ.get("GEOVISTA_POOCH_MUTE", "false").lower() == "true"
-)
+GEOVISTA_POOCH_MUTE: bool = _env_flag("GEOVISTA_POOCH_MUTE")
 """Verbosity status of the :mod:`pooch` cache manager logger."""
 
 

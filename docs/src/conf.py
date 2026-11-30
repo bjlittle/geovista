@@ -47,6 +47,7 @@ from sphinx.util import logging
 from sphinx.util.console import colorize
 
 from geovista.cache import CACHE
+from geovista.config import _env_flag
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -831,7 +832,7 @@ SPHX_GLR_WORKERS = 4
 
 workers = min(SPHX_GLR_WORKERS, os.process_cpu_count() or 1)
 
-if os.environ.get("GEOVISTA_SPHX_GLR_SERIAL") is None and workers > 1:
+if not _env_flag("GEOVISTA_SPHX_GLR_SERIAL") and workers > 1:
     sphinx_gallery_conf["parallel"] = workers
     msg = f"parallel build configured ({workers} workers)"
 else:
