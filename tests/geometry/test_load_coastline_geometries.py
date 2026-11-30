@@ -39,3 +39,8 @@ def test(resolution):
         xmin, xmax = xs.min(), xs.max()
         assert -180 <= xmin <= 180
         assert -180 <= xmax <= 180
+
+
+def test_not_cached():
+    """Nothing is cached, which every caller could then change."""
+    assert not hasattr(load, "cache_info")
