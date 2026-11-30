@@ -324,6 +324,21 @@ account, as ``(:user:`claude`)`` or ``(:user:`codex`)``, never the maintainer's
 handle. The credit names the agent that did the work, as rule 3.6 asks of its
 posts on GitHub, and keeps the `:user:` form that the changelog check requires.
 
+### 4.10 👥 Label an Issue From a Ponytail Audit With Its Grade
+
+🤝 Agreed (2026-11-30, {user}`bjlittle`, {pull}`3037`)
+
+An issue raised from a finding of a
+[ponytail](https://github.com/DietrichGebert/ponytail) audit carries the
+`ponytail` label and the finding's grade. `ponytail: must-fix` is for a bug, a
+security hole, data loss or a break at the expected load. `ponytail: should-fix`
+is for risky code without a test, real slowness, duplication or code that
+shouldn't exist. `ponytail: nice-to-have` is for a small speed-up or a shorter
+form. The prefix shows that the audit chose the grade, so it doesn't read as the
+maintainer's priority, and the grade is changed by hand if the issue turns out
+worse or milder. The plain label filters everything an audit raised in one
+click. {issue}`3029` to {issue}`3035` were the first.
+
 ## 5. Review
 
 ### 5.1 👥 Reproduce a Finding Before Fixing It
