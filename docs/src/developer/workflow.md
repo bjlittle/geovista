@@ -330,14 +330,15 @@ posts on GitHub, and keeps the `:user:` form that the changelog check requires.
 
 An issue raised from a finding of a
 [ponytail](https://github.com/DietrichGebert/ponytail) audit carries the
-`ponytail` label and the finding's grade. `ponytail: must-fix` is for a bug, a
-security hole, data loss or a break at the expected load. `ponytail: should-fix`
-is for risky code without a test, real slowness, duplication or code that
-shouldn't exist. `ponytail: nice-to-have` is for a small speed-up or a shorter
-form. The prefix shows that the audit chose the grade, so it doesn't read as the
-maintainer's priority, and the grade is changed by hand if the issue turns out
-worse or milder. The plain label filters everything an audit raised in one
-click. {issue}`3029` to {issue}`3035` were the first.
+`ponytail` label and the grade the audit gave the finding: `ponytail: must-fix`,
+`ponytail: should-fix` or `ponytail: nice-to-have`. The grade is copied from the
+audit's report as written. Grading is at the audit's discretion, so a finding is
+never re-graded against ponytail's own definitions when its issue is raised,
+which is why {issue}`3034`, a bug, carries `ponytail: nice-to-have`. The prefix
+shows that the audit chose the grade, so it doesn't read as the maintainer's
+priority, and the grade is changed by hand if the issue turns out worse or
+milder. The plain label filters everything an audit raised in one click.
+{issue}`3029` to {issue}`3035` were the first.
 
 ## 5. Review
 
