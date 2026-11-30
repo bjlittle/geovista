@@ -1,0 +1,4 @@
+An empty or relative ``XDG_CACHE_HOME`` no longer puts the ``geovista`` cache
+under the current working directory. Such a value is ignored, as the XDG Base
+Directory Specification asks, and the cache falls back to the platform's user
+cache directory. (:user:`claude`)
