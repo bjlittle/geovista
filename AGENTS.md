@@ -1,9 +1,5 @@
 # GeoVista Project Guidelines
 
-## Overview
-
-GeoVista is a cartographic rendering and mesh analytics library powered by PyVista. It transforms rectilinear, curvilinear, and unstructured geospatial data into geolocated PyVista meshes with CRS-aware projection and 3D visualization.
-
 ## How We Work
 
 @docs/src/developer/workflow.md
@@ -12,32 +8,7 @@ Follow its 👥 and 🤖 rules, never act on a 👩 one, and add a new workflow 
 
 ## Architecture
 
-```
-src/geovista/          # Library source (lazy-loaded modules)
-├── bridge.py          # Transform data to PyVista meshes
-├── core.py            # Mesh slicing, resizing, remeshing
-├── crs.py             # Coordinate Reference System utilities
-├── units.py           # Lengths and angles to metres and degrees (only pint user)
-├── globe.py           # The Globe, how a mesh records it, and its heights
-├── accessor.py        # The mesh.gv namespace, registered on import
-├── geodesic.py        # Geodesic BBox and line operations
-├── geometry.py        # Coastline features
-├── geoplotter.py      # Cartographic PyVista plotter
-├── gridlines.py       # Graticule / grid lines
-├── search.py          # Spatial indexing (pykdtree)
-├── transform.py       # Mesh transformations
-├── cache/             # Pooch-based data cache
-├── pantry/            # Sample data loaders
-├── examples/          # Gallery example scripts
-├── cli.py             # Click CLI entry point
-├── themes.py          # PyVista theme registration
-└── filters.py         # VTK filter wrappers
-tests/                 # pytest test suite (see tests/AGENTS.md)
-benchmarks/            # CodSpeed and memray benchmarks, never unit tests (bench spec)
-docs/                  # Sphinx documentation (see docs/AGENTS.md)
-changelog/             # Towncrier news fragments
-requirements/          # pip requirement files
-```
+`units.py` is the only `pint` user; `benchmarks/` holds CodSpeed and memray benchmarks, never unit tests (bench spec).
 
 ## Build and Test
 
@@ -131,11 +102,6 @@ cd docs && pixi run -e docs sphinx-build -b html \
   -d _build/doctrees src _build/html
 ```
 
-⚠️ **`intersphinx` may not fail the build (#2517).** Each mapping in `conf.py` is
-`(url, (None, "_inventory/<name>.inv"))`, falling back on the vendored copy, so a new
-mapping **must** run `pixi run -e docs fetch-inventories`. If every location fails,
-`intersphinx_resilience` disables `nitpicky`: check the job summary of a green docs run.
-
 ⚠️ **`nitpick_ignore_regex` entries are prefix matches.** Sphinx applies them
 with `re.match`, anchored at the start only, so `(r"py:mod", r"pyvista")` also
 silenced `pyvistaqt` and every other target sharing that prefix. An entry can
@@ -196,4 +162,4 @@ Every Python file must begin with this header, and include `from __future__ impo
 
 ---
 
-**Last Updated**: 23 November 2026
+**Last Updated**: 30 November 2026
