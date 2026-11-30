@@ -1,0 +1,5 @@
+Clarified the ``EAGER_IMPORT`` and ``PYVISTA_OFF_SCREEN`` rows of the
+environment variables page. ``EAGER_IMPORT`` turns lazy loading off for any
+non-empty value other than ``0``, ``false`` included, and
+``PYVISTA_OFF_SCREEN`` turns off-screen rendering on only for ``true``.
+(:user:`claude`)

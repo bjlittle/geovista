@@ -71,12 +71,32 @@ except ImportError:
     pass
 
 
-GEOVISTA_DISABLE_PLOT_THEME: bool = (
-    os.environ.get("GEOVISTA_DISABLE_PLOT_THEME", "false").lower() != "false"
-)
+def _env_flag(name: str) -> bool:
+    """Return whether the on/off environment variable `name` is on.
+
+    It is on only when set to ``true``, in any case, as :mod:`pyvista` reads
+    ``PYVISTA_OFF_SCREEN``.
+
+    Parameters
+    ----------
+    name : str
+        The name of the environment variable.
+
+    Returns
+    -------
+    bool
+        Whether the environment variable is on.
+
+    Notes
+    -----
+    .. versionadded:: 0.6.0
+
+    """
+    return os.environ.get(name, "false").lower() == "true"
+
+
+GEOVISTA_DISABLE_PLOT_THEME: bool = _env_flag("GEOVISTA_DISABLE_PLOT_THEME")
 """Environment variable to control plot theme override."""
 
-GEOVISTA_IMAGE_TESTING: bool = (
-    os.environ.get("GEOVISTA_IMAGE_TESTING", "false").lower() != "false"
-)
+GEOVISTA_IMAGE_TESTING: bool = _env_flag("GEOVISTA_IMAGE_TESTING")
 """Developer environment variable to control image testing render and theme."""

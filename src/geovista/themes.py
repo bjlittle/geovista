@@ -236,7 +236,7 @@ def set_plot_theme(
     The enabled plot theme will be used by all plotters and rendering.
 
     Requests to enable a plot theme will be ignored when the environment variable
-    ``GEOVISTA_DISABLE_PLOT_THEME`` is set.
+    ``GEOVISTA_DISABLE_PLOT_THEME`` is set to ``True``.
 
     Note that the replaced theme is cached and may be restored with
     :func:`geovista.themes.restore_plot_theme`.

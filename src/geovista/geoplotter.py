@@ -17,7 +17,6 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 from functools import lru_cache
-import os
 import typing
 from typing import TYPE_CHECKING, Any
 from warnings import warn
@@ -47,6 +46,7 @@ from .common import (
     vtk_warnings_off,
 )
 from .common import cast_UnstructuredGrid_to_PolyData as cast
+from .config import _env_flag
 from .core import add_texture_coords, resize
 from .crs import (
     WGS84,
@@ -972,7 +972,7 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
         given = mesh
 
         # assume this is a sane default
-        if os.environ.get("GEOVISTA_VTK_WARNINGS", "false").lower() == "false":
+        if not _env_flag("GEOVISTA_VTK_WARNINGS"):
             vtk_warnings_off()
 
         if isinstance(mesh, pv.UnstructuredGrid):

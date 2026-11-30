@@ -1,0 +1,7 @@
+The ``GEOVISTA_DISABLE_PLOT_THEME``, ``GEOVISTA_IMAGE_TESTING``,
+``GEOVISTA_SPHX_GLR_SERIAL`` and ``GEOVISTA_VTK_WARNINGS`` environment
+variables are now on only when set to ``true``, in any case, as
+``GEOVISTA_POOCH_MUTE`` and ``PYVISTA_OFF_SCREEN`` already were. Before, any
+value except ``false`` turned them on, including ``0``, and any value at all
+turned on ``GEOVISTA_SPHX_GLR_SERIAL``. Set them to ``true`` if you use ``1``,
+``yes`` or an empty value. (:user:`claude`)

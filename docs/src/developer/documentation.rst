@@ -120,8 +120,8 @@ examples or fewer, so more workers would use more memory without making the
 build any faster.
 
 Set the :guilabel:`GEOVISTA_SPHX_GLR_SERIAL`
-:ref:`environment variable <tippy-gv-reference-environment>` to run the
-examples one at a time in the main process, e.g., when debugging an example.
+:ref:`environment variable <tippy-gv-reference-environment>` to ``true`` to run
+the examples one at a time in the main process, e.g., when debugging an example.
 
 .. attention::
    :class: dropdown

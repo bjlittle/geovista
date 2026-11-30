@@ -42,8 +42,9 @@ Package environment variables that influence the behaviour of ``geovista``:
     |                                         |               | :data:`~geovista.cache.DATA_VERSION` bundled with the     |
     |                                         |               | version of ``geovista``.                                  |
     +-----------------------------------------+---------------+-----------------------------------------------------------+
-    | :guilabel:`GEOVISTA_DISABLE_PLOT_THEME` | ``User``      | When set, a plotting theme will not be loaded whenever    |
-    |                                         |               | :func:`geovista.themes.set_plot_theme` is called.         |
+    | :guilabel:`GEOVISTA_DISABLE_PLOT_THEME` | ``User``      | Set to ``True`` so that a plotting theme will not be      |
+    |                                         |               | loaded whenever :func:`geovista.themes.set_plot_theme`    |
+    |                                         |               | is called.                                                |
     |                                         |               |                                                           |
     |                                         |               | By default the :class:`~geovista.themes.GeoVistaTheme` is |
     |                                         |               | enabled whenever ``geovista`` is imported. This           |
@@ -55,8 +56,9 @@ Package environment variables that influence the behaviour of ``geovista``:
     |                                         |               | to undo the last call to                                  |
     |                                         |               | :func:`geovista.themes.set_plot_theme`.                   |
     +-----------------------------------------+---------------+-----------------------------------------------------------+
-    | :guilabel:`GEOVISTA_IMAGE_TESTING`      | ``Developer`` | When set, plotting themes will not be loaded whenever     |
-    |                                         |               | :func:`geovista.themes.set_plot_theme` is called.         |
+    | :guilabel:`GEOVISTA_IMAGE_TESTING`      | ``Developer`` | Set to ``True`` so that plotting themes will not be       |
+    |                                         |               | loaded whenever :func:`geovista.themes.set_plot_theme`    |
+    |                                         |               | is called.                                                |
     |                                         |               | Additionally, labels will not be rendered for             |
     |                                         |               | :mod:`geovista.gridlines`.                                |
     |                                         |               |                                                           |
@@ -74,8 +76,8 @@ Package environment variables that influence the behaviour of ``geovista``:
     |                                         |               |                                                           |
     |                                         |               | Defaults to ``False``.                                    |
     +-----------------------------------------+---------------+-----------------------------------------------------------+
-    | :guilabel:`GEOVISTA_SPHX_GLR_SERIAL`    | ``Developer`` | When set, the `sphinx-gallery`_ examples run one at a     |
-    |                                         |               | time instead of in parallel.                              |
+    | :guilabel:`GEOVISTA_SPHX_GLR_SERIAL`    | ``Developer`` | Set to ``True`` so that the `sphinx-gallery`_ examples    |
+    |                                         |               | run one at a time instead of in parallel.                 |
     |                                         |               |                                                           |
     |                                         |               | Defaults to running in parallel with up to four workers.  |
     |                                         |               | See :ref:`tippy-gv-developer-documentation-gallery`.      |
@@ -103,9 +105,10 @@ Notable third-party environment variables that influence the behaviour of
     | :guilabel:`CI`                       | ``Platform``  | Default environment variable set on a `GitHub Action`_  |
     |                                      |               | runner.                                                 |
     +--------------------------------------+---------------+---------------------------------------------------------+
-    | :guilabel:`EAGER_IMPORT`             | ``User``      | Set this environment variable to **disable** lazy       |
-    |                                      |               | loading of ``geovista`` subpackages and external        |
-    |                                      |               | libraries.                                              |
+    | :guilabel:`EAGER_IMPORT`             | ``User``      | Set to a non-empty value other than ``0`` to            |
+    |                                      |               | **disable** lazy loading of ``geovista`` subpackages    |
+    |                                      |               | and external libraries. Note that this includes         |
+    |                                      |               | ``false``, so leave it unset to keep lazy loading.      |
     |                                      |               |                                                         |
     |                                      |               | Deferred imports are **enabled** by default in          |
     |                                      |               | ``geovista``.                                           |
@@ -115,8 +118,7 @@ Notable third-party environment variables that influence the behaviour of
     | :guilabel:`PYVISTA_BUILDING_GALLERY` | ``Developer`` | Set to ``true`` when building the documentation         |
     |                                      |               | `sphinx-gallery`_.                                      |
     +--------------------------------------+---------------+---------------------------------------------------------+
-    | :guilabel:`PYVISTA_OFF_SCREEN`       | ``User``      | Set this environment variable to enable off-screen      |
-    |                                      |               | rendering.                                              |
+    | :guilabel:`PYVISTA_OFF_SCREEN`       | ``User``      | Set to ``true`` to enable off-screen rendering.         |
     +--------------------------------------+---------------+---------------------------------------------------------+
     | :guilabel:`PYVISTA_PLOT_THEME`       | ``User``      | Set this environment variable to the name of a          |
     |                                      |               | registered `pyvista`_ plot theme to be loaded and       |
