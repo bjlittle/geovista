@@ -682,25 +682,13 @@ def examples(
 
     run_all = ALL in (run, run_group) or run_all
 
-    if run_all:
-        for i, script in enumerate(EXAMPLES[1:]):
-            msg = f"Running example {script!r} ({i + 1} of {n_examples}) ..."
-            click.secho(msg, fg="green")
-            module = importlib.import_module(f"geovista.examples.{script}")
-            if verbose:
-                print(module.__doc__)
-            try:
-                module.main()
-            except ImportError as err:
-                warn(str(err), stacklevel=1)
-        click.echo("\n👍 All done!")
-        return
-
-    if run_group:
-        filtered = [script for script in EXAMPLES[1:] if script.startswith(run_group)]
-        n_group = len(filtered)
-        for i, script in enumerate(filtered):
-            msg = f"Running {run_group!r} example {script!r} ({i + 1} of {n_group}) ..."
+    if run_all or run_group:
+        scripts, label = EXAMPLES[1:], ""
+        if not run_all:
+            scripts = [script for script in scripts if script.startswith(run_group)]
+            label = f"{run_group!r} "
+        for i, script in enumerate(scripts):
+            msg = f"Running {label}example {script!r} ({i + 1} of {len(scripts)}) ..."
             click.secho(msg, fg="green")
             module = importlib.import_module(f"geovista.examples.{script}")
             if verbose:
