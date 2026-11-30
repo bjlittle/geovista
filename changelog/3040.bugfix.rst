@@ -1,0 +1,3 @@
+Fixed :func:`geovista.cache.reload_registry`, which raised ``UnboundLocalError``
+when given a filename and left the packaged registry open otherwise.
+(:user:`claude`)

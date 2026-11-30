@@ -78,12 +78,6 @@ GEOVISTA_POOCH_MUTE: bool = (
 """Verbosity status of the :mod:`pooch` cache manager logger."""
 
 
-# configure the cache with the registry
-with (Path(__file__).parent / "registry.txt").open(
-    "r", encoding="utf-8", errors="strict"
-) as text_io:
-    CACHE.load_registry(text_io)
-
 # maintain the original Pooch.fetch method prior to wrapping
 # with user-agent headers version
 CACHE._fetch = CACHE.fetch  # noqa: SLF001
@@ -305,11 +299,13 @@ def reload_registry(fname: str | None = None) -> None:
 
     """
     if fname is None:
-        text_io = (Path(__file__).parent / "registry.txt").open(
-            "r", encoding="utf-8", errors="strict"
-        )
-    CACHE.load_registry(text_io)
+        fname = str(Path(__file__).parent / "registry.txt")
+    # pooch opens, and closes, the file as utf-8
+    CACHE.load_registry(fname)
 
+
+# configure the cache with the registry
+reload_registry()
 
 # configure the pooch cache manager logger verbosity
 pooch_mute(silent=GEOVISTA_POOCH_MUTE)
