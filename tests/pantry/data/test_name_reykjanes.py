@@ -14,14 +14,12 @@ from geovista.pantry.data import name_reykjanes
 
 @pytest.fixture
 def sample(mocker):
-    """Load the sample afresh, failing should it geocode over the network."""
+    """Load the sample, failing should it geocode over the network."""
     _ = mocker.patch(
         "geopy.geocoders.Nominatim.geocode",
         side_effect=AssertionError("the sample geocoded over the network"),
     )
-    name_reykjanes.cache_clear()
-    yield name_reykjanes()
-    name_reykjanes.cache_clear()
+    return name_reykjanes()
 
 
 def test_poi(sample):

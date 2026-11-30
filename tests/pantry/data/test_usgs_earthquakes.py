@@ -12,22 +12,14 @@ import pytest
 from geovista.pantry.data import usgs_earthquakes
 
 
-@pytest.fixture
-def fresh():
-    """Load the sample afresh, rather than from the cache of an earlier test."""
-    usgs_earthquakes.cache_clear()
-    yield usgs_earthquakes
-    usgs_earthquakes.cache_clear()
-
-
-def test_sample(fresh):
+def test_sample():
     """Test the sample reads its points, keeping each of magnitude 2.5 or more.
 
     Any warning the read raises fails this test, as the suite makes warnings
     errors, so it also guards the parquet engine against deprecation.
 
     """
-    sample = fresh()
+    sample = usgs_earthquakes()
 
     assert sample.lons.shape == sample.lats.shape == sample.zlevel.shape
     assert sample.data.shape == sample.lons.shape
@@ -36,7 +28,7 @@ def test_sample(fresh):
 
 
 @pytest.mark.parametrize("missing", ["pandas", "pyarrow"])
-def test_missing_dependency(fresh, mocker, missing):
+def test_missing_dependency(mocker, missing):
     """Test each optional dependency the sample needs is named when it is absent."""
     from importlib.util import find_spec  # noqa: PLC0415
 
@@ -47,4 +39,4 @@ def test_missing_dependency(fresh, mocker, missing):
     emsg = "Optional dependencies 'pandas' and 'pyarrow' are required"
 
     with pytest.raises(ImportError, match=emsg):
-        _ = fresh()
+        _ = usgs_earthquakes()

@@ -52,7 +52,6 @@ __all__ = [
 ]
 
 
-@lru_cache(maxsize=LRU_CACHE_SIZE)
 def coastlines(
     *,
     resolution: str | None = None,
@@ -60,7 +59,7 @@ def coastlines(
     zlevel: int | None = None,
     zscale: float | None = None,
 ) -> pv.PolyData:
-    """Create or fetch the cached mesh of the coastlines.
+    """Create or fetch the cached mesh of the coastlines, and return a copy.
 
     Parameters
     ----------
@@ -89,6 +88,20 @@ def coastlines(
     .. versionadded:: 0.1.0
 
     """
+    # a copy, so that changing it leaves the cached mesh as it was
+    return _coastlines(
+        resolution=resolution, globe=globe, zlevel=zlevel, zscale=zscale
+    ).copy()
+
+
+@lru_cache(maxsize=LRU_CACHE_SIZE)
+def _coastlines(
+    *,
+    resolution: str | None = None,
+    globe: Globe | None = None,
+    zlevel: int | None = None,
+    zscale: float | None = None,
+) -> pv.PolyData:  # numpydoc ignore=GL08
     if resolution is None:
         resolution = COASTLINES_RESOLUTION
 
@@ -105,7 +118,6 @@ def coastlines(
     return mesh
 
 
-@lru_cache(maxsize=LRU_CACHE_SIZE)
 def load_coastline_geometries(*, resolution: str | None = None) -> list[np.ndarray]:
     """Download Natural Earth coastline shapefile for the required `resolution`.
 
@@ -173,7 +185,6 @@ def load_coastline_geometries(*, resolution: str | None = None) -> list[np.ndarr
     return lines
 
 
-@lru_cache(maxsize=LRU_CACHE_SIZE)
 def load_coastlines(
     *,
     resolution: str | None = None,

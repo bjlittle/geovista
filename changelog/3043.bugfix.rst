@@ -1,0 +1,9 @@
+Fixed the sample loaders of :mod:`geovista.pantry.data` returning one cached
+sample to every caller. A mesh from :mod:`geovista.pantry.meshes` is built on
+the sample's arrays, so editing one mesh's data in place changed every mesh
+built from that sample afterwards. Each loader now reads its file on every
+call. :func:`geovista.geometry.coastlines` now returns a copy of its cached
+mesh, and :func:`geovista.geometry.load_coastlines` and
+:func:`geovista.geometry.load_coastline_geometries` cache nothing, as
+:func:`~geovista.geometry.coastlines` used to resize the mesh
+:func:`~geovista.geometry.load_coastlines` had cached. (:user:`claude`)

@@ -40,7 +40,7 @@ import mode `importlib` (no `sys.path` manipulation), strict config and markers,
 doctests on via `--doctest-modules`, `xfail_strict`, and warnings as errors with
 an explicit allowlist for known third-party ones. Required plugins are
 `pytest-mock` and `pytest_pyvista` (image comparison, off-screen rendering).
-⚠️ The latter reads `config.cache` on exit, so `-p no:cacheprovider` fails a green run.
+⚠️ The latter reads `config.cache` on exit, so `-p no:cacheprovider` fails a green run. ⚠️ `LRU_CACHE_SIZE` is 0 under pytest, turning every `lru_cache` off, so test what a cache shares in a subprocess (#3030).
 
 ### Markers
 
@@ -196,4 +196,4 @@ use `html.parser.HTMLParser`, and `markdown_it.MarkdownIt("commonmark")` for Mar
 
 ---
 
-**Last Updated**: 13 November 2026
+**Last Updated**: 30 November 2026
