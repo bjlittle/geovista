@@ -72,11 +72,11 @@ except ImportError:
 
 
 GEOVISTA_DISABLE_PLOT_THEME: bool = (
-    os.environ.get("GEOVISTA_DISABLE_PLOT_THEME", "false").lower() != "false"
+    os.environ.get("GEOVISTA_DISABLE_PLOT_THEME", "false").lower() == "true"
 )
 """Environment variable to control plot theme override."""
 
 GEOVISTA_IMAGE_TESTING: bool = (
-    os.environ.get("GEOVISTA_IMAGE_TESTING", "false").lower() != "false"
+    os.environ.get("GEOVISTA_IMAGE_TESTING", "false").lower() == "true"
 )
 """Developer environment variable to control image testing render and theme."""

@@ -972,7 +972,7 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
         given = mesh
 
         # assume this is a sane default
-        if os.environ.get("GEOVISTA_VTK_WARNINGS", "false").lower() == "false":
+        if os.environ.get("GEOVISTA_VTK_WARNINGS", "false").lower() != "true":
             vtk_warnings_off()
 
         if isinstance(mesh, pv.UnstructuredGrid):
