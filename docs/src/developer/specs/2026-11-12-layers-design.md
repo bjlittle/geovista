@@ -565,7 +565,7 @@ Each carries the status grammar of docs spec §3.6.
 
 | # | Scope | Status |
 |---|---|---|
-| 1 | Tiers: the built-in tiers, `tier=`, `above=` and `below=`, `add_tier`, `alias_tier`, `GeoPlotter(tiers=...)`, `GeoPlotter.tiers` and `GeoPlotter.tier_aliases`, the defaults of each method, the refusals, and the bias by rank on a map | 📋 not started |
+| 1 | Tiers: the built-in tiers, `tier=`, `above=` and `below=`, `add_tier`, `alias_tier`, `GeoPlotter(tiers=...)`, `GeoPlotter.tiers` and `GeoPlotter.tier_aliases`, the defaults of each method, the refusals, and the bias by rank on a map | 🚧 in progress ({pull}`3050`) |
 | 2 | The globe: the bias by rank, the base layer lowered by its actor, the horizon clip of each layer following the camera, the camera below the surface, labels (§8 item 1), and §3's measures as tests · 🔗 after row 1 | 📋 not started |
 | 3 | The lift, on the globe and on a map · 🔗 after row 2 | 📋 not started |
 | 4 | The web: the bias written into each `.vtksz` of the documentation build, and the issue and pull request upstream · 🔗 after row 3 | 📋 not started |
