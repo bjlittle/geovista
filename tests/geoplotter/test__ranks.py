@@ -7,7 +7,9 @@
 
 from __future__ import annotations
 
+import gc
 from typing import TYPE_CHECKING
+import weakref
 
 import pytest
 import pyvista as pv
@@ -218,3 +220,16 @@ def test_an_untiered_actor_is_refused():
     text = plotter.add_text("title")
     with pytest.raises(ValueError, match="drawn in one of its tiers"):
         _ = plotter.add_mesh(_cells(), above=text)
+
+
+def test_a_closed_scene_holds_no_actor():
+    """Test the layers keep no actor alive once the scene is closed.
+
+    An actor freed later, by the garbage collector, runs the Python observers
+    a scene's export attached to it while the collector is running.
+    """
+    plotter = GeoPlotter()
+    actor = weakref.ref(plotter.add_mesh(_cells()))
+    plotter.close()
+    gc.collect()
+    assert actor() is None

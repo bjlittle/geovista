@@ -1005,6 +1005,22 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
                 mapper.SetRelativeCoincidentTopologyLineOffsetParameters(0.0, units)
                 mapper.SetRelativeCoincidentTopologyPointOffsetParameter(units)
 
+    def close(self) -> None:
+        """Close the plotter, releasing the actors its layers hold.
+
+        An actor held past the close is freed later by the garbage collector,
+        which then runs the Python observers that exporting a scene attaches to
+        it, and the interpreter can crash, as a documentation build did.
+
+        Notes
+        -----
+        .. versionadded:: 0.6.0
+
+        """
+        if (layers := getattr(self, "_layers", None)) is not None:
+            layers.clear()
+        super().close()
+
     def _tier_of(self, actor: Any, /) -> str | None:
         """Return the tier an actor was drawn in.
 
