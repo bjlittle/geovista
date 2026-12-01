@@ -544,7 +544,7 @@ differently from MyST is raised for discussion rather than fixed on sight
 | 8 | Figures: the check of §3.9 in `tests/test_spec_conventions.py` | ✅ landed (2026-11-17, {pull}`2980`) |
 | 9 | Figures read as MyST reads them, for the forms of item 6 of §8 | ✅ landed (2026-11-30, {pull}`3020`) |
 | 10 | The specifications index for a large collection: the settled specifications apart from those still moving, or a page for each family | 💡 candidate: the collection reaches 25 specifications |
-| 11 | Figures read as MyST reads them, for the forms of item 7 of §8 · 🔗 after row 9 | 🚧 in progress ({pull}`3047`) |
+| 11 | Figures read as MyST reads them, for the forms of item 7 of §8 · 🔗 after row 9 | ✅ landed (2026-12-01, {pull}`3047`) |
 
 `candidate` and `not started` are different states, which is why
 §3.6 separates them. A `not started` row is wanted and unscheduled.
