@@ -566,6 +566,11 @@ Each carries the status grammar of docs spec §3.6.
    `geovista-data`, and the coastlines cannot be drawn at sea level on a map until slicing
    them at the render radius works, {issue}`3052`. Neither shows: the base layer takes no
    bias, at rank 0, and the coastlines' lift is about 1.9 km on the default globe.
+7. **❓ Open** (🔎 2026-12-01, {pull}`3050` · 🎯 row 9 of §9 · 🎫 {issue}`3052`) — **Slicing the
+   coastlines at the render radius.** `add_coastlines(zlevel=0)` on a map raises in
+   `slice_lines`, which cuts the seam: at exactly the render radius, one vertex on the
+   antimeridian matches two segment end-points. A lift of 1, or −1, slices. Row 9 draws the
+   coastlines at sea level on a map once this is fixed.
 
 (layers-spec-9)=
 ## 9. Roadmap
@@ -580,7 +585,7 @@ Each carries the status grammar of docs spec §3.6.
 | 6 | Data draped over terrain | 💡 candidate: a user asks for it, which no check can observe |
 | 7 | The interim bias of row 4 removed | 💡 candidate: trame writes the bias |
 | 8 | The view from below the surface | 💡 candidate: a scientist shows a scene from below the surface |
-| 9 | On a map, the base layer's lowering and the coastlines' lift set to 0, and the image baselines they move drawn again (§8 item 6) · 🔗 after row 1 | 📋 not started |
+| 9 | On a map, the base layer's lowering and the coastlines' lift set to 0, the image baselines they move drawn again, and the coastlines sliced at the render radius (§8 items 6 and 7) · 🔗 after row 1 | 📋 not started |
 
 Statuses follow docs spec §3.6. Together, rows 1 to 4 are row 4 of globe spec §9. Row 1
 brings the bias to the map alone: on the globe it arrives in row 2 with the clip, so that no

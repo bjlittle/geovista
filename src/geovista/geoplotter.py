@@ -581,7 +581,8 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
             if modes:
                 vtkMapper.SetResolveCoincidentTopology(modes.pop())
 
-        if (window := self.ren_win) is not None:
+        # a plotter without a render window, as a stand-in for testing, has none
+        if (window := getattr(self, "ren_win", None)) is not None:
             window.AddObserver("StartEvent", start)
             window.AddObserver("EndEvent", end)
 
@@ -984,11 +985,14 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
         """
         from vtkmodules.vtkRenderingCore import vtkMapper  # noqa: PLC0415
 
-        scale = -_RANK_BIAS if planar(self.crs) else 0
+        if not planar(self.crs):
+            # the globe's mappers are left as they are, with any offset a user gave
+            return
+
         for actor, rank in self._ranks().items():
             mapper = actor.GetMapper() if hasattr(actor, "GetMapper") else None
             if isinstance(mapper, vtkMapper):
-                units = float(rank * scale)
+                units = float(-rank * _RANK_BIAS)
                 mapper.SetRelativeCoincidentTopologyPolygonOffsetParameters(0.0, units)
                 mapper.SetRelativeCoincidentTopologyLineOffsetParameters(0.0, units)
                 mapper.SetRelativeCoincidentTopologyPointOffsetParameter(units)

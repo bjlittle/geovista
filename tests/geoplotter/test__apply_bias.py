@@ -91,3 +91,12 @@ def test_a_given_zlevel_keeps_its_lift():
     z = np.asarray(coast.GetMapper().GetInput().GetPoints().GetData())[:, 2]
     assert np.all(z > 0)
     assert _offsets(coast)[1] == -256
+
+
+def test_the_globe_keeps_a_given_offset():
+    """Test an offset a user gives a layer on the globe is left as it is."""
+    plotter = GeoPlotter()
+    actor = plotter.add_mesh(_cells())
+    actor.GetMapper().SetRelativeCoincidentTopologyPolygonOffsetParameters(0.0, -7.0)
+    plotter._apply_bias()
+    assert _offsets(actor)[0] == -7
