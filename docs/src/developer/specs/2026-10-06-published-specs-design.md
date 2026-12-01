@@ -308,7 +308,7 @@ The suite asserts:
     row lands.
 11. **Figures.** Every figure a specification shows is named relative to it, sits in its own
     folder `figures/<stem>/`, exists, and has alt text and a caption, read as MyST reads them
-    in the forms that item 6 of §8 names. Every file in that folder, at any depth, is shown by
+    in the forms that items 6 and 7 of §8 name. Every file in that folder, at any depth, is shown by
     a figure, is a PNG by its name and its signature, and is no larger than 150,000 bytes.
     `figures/` holds nothing but one folder per specification, so the folder of a renamed
     specification is caught. §3.9 sets out why.
@@ -510,6 +510,20 @@ reads options in either form, including a value on the line after its key and a 
 fenced with four dashes, and counts the first block of the body as the caption only when
 that block is a paragraph.
 
+Row 11 has it read the forms that item 7 of §8 names as well. A key may be quoted or have
+spaces before its colon, a quoted value may run on at column 0, and a key alone on its line
+may take its colon from the next. MyST rejects a block where a plain value holds a tab, a
+tab follows a colon, or a value's text goes on after a comment that follows it, so the check
+reads no options there. A body that opens with a table, a footnote, a `+++` break or a
+comment has no caption, and the `(name)=` targets that open it are skipped first, as
+docutils skips them.
+
+The reviews of rows 8 and 9 each found more forms that the check read differently. Past the
+forms that items 6 and 7 of §8 name, a form that a review finds the check reading
+differently from MyST is raised for discussion rather than fixed on sight
+(workflow rule 5.3). The final review of row 11 found three such forms, and item 8 of §8
+records why they were left.
+
 (docs-spec-4)=
 ## 4. Roadmap
 
@@ -531,7 +545,7 @@ that block is a paragraph.
 | 8 | Figures: the check of §3.9 in `tests/test_spec_conventions.py` | ✅ landed (2026-11-17, {pull}`2980`) |
 | 9 | Figures read as MyST reads them, for the forms of item 6 of §8 | ✅ landed (2026-11-30, {pull}`3020`) |
 | 10 | The specifications index for a large collection: the settled specifications apart from those still moving, or a page for each family | 💡 candidate: the collection reaches 25 specifications |
-| 11 | Figures read as MyST reads them, for the forms of item 7 of §8 · 🔗 after row 9 | 📋 not started |
+| 11 | Figures read as MyST reads them, for the forms of item 7 of §8 · 🔗 after row 9 | ✅ landed (2026-12-01, {pull}`3047`) |
 
 `candidate` and `not started` are different states, which is why
 §3.6 separates them. A `not started` row is wanted and unscheduled.
@@ -705,15 +719,28 @@ that was taken from one that was dropped.
    Row 9 of §4 reads each of these forms as MyST does and takes a caption only from a
    paragraph, measured against myst-parser 5.1.0. The check now reports
    every fault of a figure, and that message names `{figure}`.
-7. **❓ Open** (🔎 2026-11-26, {pull}`3020` · 🎯 row 11 of §4 · 🎫 {issue}`3027`) — **The
-   figures check still reads some MyST differently from MyST.** The final review of row 9
-   found forms that item 6 didn't name. Four valid ways to write an option read as no alt
-   text, among them a space before the colon and a quoted key. A tab in a plain value, or a
-   `#` comment followed by a continuation line, reads as alt text where MyST rejects the
-   block, and the strict build fails on both. A body that opens with a table, a footnote
-   definition, a `+++` break or a lone `(name)=` target counts as a caption. The build
-   catches the first two, and nothing catches the others. The comment on `KEY` also says a
-   key ends at a colon and a space, when a tab or the end of the line ends one too.
+7. **🏁 Resolved** (2026-12-01, {pull}`3047` · 🔎 2026-11-26, {pull}`3020` · 🎫 {issue}`3027`) —
+   **The figures check still read some MyST differently from MyST.** The final review of
+   row 9 found forms that item 6 didn't name. Four valid ways to write an option read as no
+   alt text, among them a space before the colon and a quoted key. A tab in a plain value,
+   or a `#` comment followed by a continuation line, read as alt text where MyST rejects the
+   block, and the strict build fails on both. A body that opened with a table, a footnote
+   definition, a `+++` break or a lone `(name)=` target counted as a caption. The build
+   caught the first two, and nothing caught the others. The comment on `KEY` also said a
+   key ends at a colon and a space, when a tab or the end of the line ended one too.
+   Row 11 of §4 reads each of these forms as MyST does, measured against myst-parser 5.2.0.
+   MyST rejects a block with a tab after a colon, so `KEY` changed as well as its comment,
+   and a tab there now ends no key. §3.9 says where fixing further forms stops.
+8. **🚫 Abandoned** (2026-12-01, {pull}`3047` · 🔎 2026-12-01, {pull}`3047` · 🎫 {issue}`3051`) —
+   **The figures check reads three more forms differently from MyST.** The final review of
+   row 11 found them past the forms that items 6 and 7 name, measured against
+   myst-parser 5.2.0. A key alone on its line that holds a colon, taking its colon from the
+   next line, and a key whose colon follows a blank or comment line, read as no alt text
+   where MyST reads the value. A tab after a closing quote reads as alt text where MyST
+   rejects the block, as it did before row 11, and the strict build fails on it.
+   {user}`bjlittle` chose to leave all three at the stopping line of §3.9
+   (workflow rule 5.3): none appears in a specification, and one that ever bites is fixed
+   then.
 
 (docs-spec-9)=
 ## 9. References
