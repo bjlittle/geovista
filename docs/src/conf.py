@@ -441,6 +441,26 @@ bibtex_bibfiles = [
 ]
 
 
+# -- sphinxcontrib-mermaid options -------------------------------------------
+# See https://github.com/mgaitan/sphinxcontrib-mermaid
+
+# What a diagram without a :config: of its own is drawn in, written as front
+# matter before it: the roadmap diagrams' light theme, so it stays light on a
+# dark page, at its own size and in their type (docs spec §3.9). Mermaid reads
+# only the first front matter, so a diagram never opens with its own: it gives
+# its settings as :config: and its title as :title:.
+mermaid_config = {
+    "theme": "default",
+    "darkMode": False,
+    "themeVariables": {"fontSize": "12px"},
+    "flowchart": {"useMaxWidth": False},
+    "sequence": {"useMaxWidth": False},
+    "class": {"useMaxWidth": False},
+    "state": {"useMaxWidth": False},
+    "er": {"useMaxWidth": False},
+}
+
+
 # -- myst-nb options ---------------------------------------------------------
 # See https://myst-nb.readthedocs.io/en/latest/configuration.html
 
@@ -666,6 +686,7 @@ html_static_path = [
 ]
 html_css_files = [
     "color.css",
+    "diagrams.css",
     "readingtime.css",
     "roadmap_diagrams.css",
     "style.css",
