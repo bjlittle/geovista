@@ -561,6 +561,7 @@ records why they were left.
 | 10 | The specifications index for a large collection: the settled specifications apart from those still moving, or a page for each family | 💡 candidate: the collection reaches 25 specifications |
 | 11 | Figures read as MyST reads them, for the forms of item 7 of §8 · 🔗 after row 9 | ✅ landed (2026-12-01, {pull}`3047`) |
 | 12 | Diagrams: Mermaid in a specification, in the settings every diagram shares, and the check of §3.9 for them | ✅ landed (2026-12-07, {pull}`3064`) |
+| 13 | Diagrams' front matter: a gate on the built HTML for a diagram that opens with its own | 📋 not started |
 
 `candidate` and `not started` are different states, which is why
 §3.6 separates them. A `not started` row is wanted and unscheduled.
@@ -756,6 +757,13 @@ that was taken from one that was dropped.
    {user}`bjlittle` chose to leave all three at the stopping line of §3.9
    (workflow rule 5.3): none appears in a specification, and one that ever bites is fixed
    then.
+9. **❓ Open** (🔎 2026-12-01, {pull}`3064` · 🎯 row 13 of §4 · 🎫 {issue}`3065`) —
+   **A diagram that opens with front matter of its own.** sphinxcontrib-mermaid writes the
+   settings of `mermaid_config` as front matter before a diagram without a `:config:`, and
+   Mermaid reads only the first, so a diagram whose body opens with its own draws nothing
+   while the build passes. Only an `.rst` page can hold one, as MyST reads such a body as
+   the directive's options and the check of §3.9 refuses a `:config:`. Row 12 left it to a
+   gate on the built HTML.
 
 (docs-spec-9)=
 ## 9. References
