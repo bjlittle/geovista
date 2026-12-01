@@ -23,6 +23,7 @@ from types import MappingProxyType
 import typing
 from typing import TYPE_CHECKING, Any
 from warnings import warn
+import weakref
 
 import lazy_loader as lazy
 
@@ -136,6 +137,9 @@ BASE_ZLEVEL_SCALE: float = 1.0e-3
 
 # the built-in tiers, bottom to top (layers spec §2 decision 3)
 _TIERS: tuple[str, ...] = ("subsurface", "base", "data", "lines", "labels")
+
+# the bias of a rank, in units of the depth buffer (layers spec §4.1)
+_RANK_BIAS: int = 256
 
 COASTLINES_RTOL: float = 1.0e-8
 """Coastlines relative tolerance for longitudes close to 'wrap meridian'."""
@@ -553,6 +557,33 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
         self._layers: dict[str, list[list[Any]]] = {}
         self._open: _Call | None = None
 
+        # each render writes the bias of each layer, and on a map switches on
+        # VTK's polygon offset, a process-wide mode, for that render alone
+        # (layers spec §9). A weak reference keeps the observers from holding
+        # the plotter
+        plotter = weakref.ref(self)
+        modes: list[int] = []
+
+        def start(*_: object) -> None:  # numpydoc ignore=GL08
+            from vtkmodules.vtkRenderingCore import vtkMapper  # noqa: PLC0415
+
+            if (scene := plotter()) is None:
+                return
+            scene._apply_bias()  # noqa: SLF001
+            if planar(scene.crs):
+                modes.append(vtkMapper.GetResolveCoincidentTopology())
+                vtkMapper.SetResolveCoincidentTopologyToPolygonOffset()
+
+        def end(*_: object) -> None:  # numpydoc ignore=GL08
+            from vtkmodules.vtkRenderingCore import vtkMapper  # noqa: PLC0415
+
+            if modes:
+                vtkMapper.SetResolveCoincidentTopology(modes.pop())
+
+        if (window := self.ren_win) is not None:
+            window.AddObserver("StartEvent", start)
+            window.AddObserver("EndEvent", end)
+
     @property
     def globe(self) -> Globe:
         """The globe of the scene, which every layer added takes its geometry from.
@@ -937,6 +968,30 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
             for actor in layer
         }
 
+    def _apply_bias(self) -> None:
+        """Write each layer's bias into its mappers (layers spec §4.1, §4.5).
+
+        On a map, a layer is pulled nearer by its rank times 256 units of the
+        depth buffer, or pushed away for a negative rank. VTK adds its own 4
+        units to every line, which is the 4 more of the ``"lines"`` tier. On
+        the globe nothing is offset, until the horizon clip arrives with it.
+
+        Notes
+        -----
+        .. versionadded:: 0.6.0
+
+        """
+        from vtkmodules.vtkRenderingCore import vtkMapper  # noqa: PLC0415
+
+        scale = -_RANK_BIAS if planar(self.crs) else 0
+        for actor, rank in self._ranks().items():
+            mapper = actor.GetMapper() if hasattr(actor, "GetMapper") else None
+            if isinstance(mapper, vtkMapper):
+                units = float(rank * scale)
+                mapper.SetRelativeCoincidentTopologyPolygonOffsetParameters(0.0, units)
+                mapper.SetRelativeCoincidentTopologyLineOffsetParameters(0.0, units)
+                mapper.SetRelativeCoincidentTopologyPointOffsetParameter(units)
+
     def _tier_of(self, actor: Any, /) -> str | None:
         """Return the tier an actor was drawn in.
 
@@ -1148,7 +1203,10 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
         else:
             resolution = str(resolution)
 
-        zlevel = -1 if zlevel is None else zlevel
+        if zlevel is None:
+            # shortcut: lowered on a map too, although the bias keeps the layers
+            # apart there, as not lowering it moves image baselines, until #3053
+            zlevel = -1
         zscale = BASE_ZLEVEL_SCALE if zscale is None else zscale
 
         if mesh is None:
@@ -1232,6 +1290,8 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
             if zscale is None:
                 zscale = ZLEVEL_SCALE
             if zlevel is None:
+                # shortcut: lifted, although the bias keeps the layers apart on a
+                # map, as slicing coastlines at the render radius fails, until #3052
                 zlevel = ZTRANSFORM_FACTOR
 
             # pass through kwargs to "add_mesh" method
@@ -1979,8 +2039,14 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
             show_labels = False if gvc.GEOVISTA_IMAGE_TESTING else GRATICULE_SHOW_LABELS
 
         with self._drawing(tier, above, below, labels=bool(show_labels)):
+            labels_zlevel = zlevel
             if zlevel is None:
-                zlevel = ZTRANSFORM_FACTOR if planar(self.crs) else GRATICULE_ZLEVEL
+                # on a map the bias keeps the lines above the layers beneath, and
+                # the labels' anchors keep their lift, which their visibility reads
+                zlevel = 0 if planar(self.crs) else GRATICULE_ZLEVEL
+                labels_zlevel = (
+                    ZTRANSFORM_FACTOR if planar(self.crs) else GRATICULE_ZLEVEL
+                )
 
             if mesh_args is None:
                 mesh_args = {}
@@ -2033,7 +2099,7 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
                 # pyvista appends "-labels" to the actor name
                 self._add_graticule_labels(
                     meridians,
-                    zlevel=zlevel,
+                    zlevel=labels_zlevel,
                     zscale=zscale,
                     point_labels_args=point_labels_args,
                     name=labels_name,
@@ -2234,8 +2300,14 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
             show_labels = False if gvc.GEOVISTA_IMAGE_TESTING else GRATICULE_SHOW_LABELS
 
         with self._drawing(tier, above, below, labels=bool(show_labels)):
+            labels_zlevel = zlevel
             if zlevel is None:
-                zlevel = ZTRANSFORM_FACTOR if planar(self.crs) else GRATICULE_ZLEVEL
+                # on a map the bias keeps the lines above the layers beneath, and
+                # the labels' anchors keep their lift, which their visibility reads
+                zlevel = 0 if planar(self.crs) else GRATICULE_ZLEVEL
+                labels_zlevel = (
+                    ZTRANSFORM_FACTOR if planar(self.crs) else GRATICULE_ZLEVEL
+                )
 
             if mesh_args is None:
                 mesh_args = {}
@@ -2288,7 +2360,7 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
                 # pyvista appends "-labels" to the actor name
                 self._add_graticule_labels(
                     parallels,
-                    zlevel=zlevel,
+                    zlevel=labels_zlevel,
                     zscale=zscale,
                     point_labels_args=point_labels_args,
                     name=labels_name,
