@@ -79,3 +79,21 @@ def test_radius_is_gone():
     """The radius keyword is refused."""
     with pytest.raises(TypeError, match="radius"):
         GeoPlotter().add_meridians(radius=1.0)
+
+
+def test_tier_default():
+    """Test the lines go to the lines tier, the labels to labels (decision 8)."""
+    plotter = GeoPlotter()
+    before = set(plotter.actors.values())
+    assert plotter.add_meridians(show_labels=True) is None
+    drawn = [actor for actor in plotter.actors.values() if actor not in before]
+    assert {plotter._tier_of(actor) for actor in drawn} == {"lines", "labels"}
+
+
+def test_tier_given():
+    """Test the lines go to the tier given, the labels stay in labels."""
+    plotter = GeoPlotter()
+    before = set(plotter.actors.values())
+    plotter.add_meridians(show_labels=True, tier="data")
+    drawn = [actor for actor in plotter.actors.values() if actor not in before]
+    assert {plotter._tier_of(actor) for actor in drawn} == {"data", "labels"}

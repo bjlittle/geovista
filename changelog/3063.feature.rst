@@ -1,0 +1,10 @@
+Layers of a :class:`~geovista.geoplotter.GeoPlotter` now go in named tiers,
+landing row 1 of layers spec §9. The built-in tiers, bottom to top, are
+``"subsurface"``, ``"base"``, ``"data"``, ``"lines"`` and ``"labels"``. Each
+method that adds a layer takes ``tier=``, and ``above=`` or ``below=`` to place
+it next to another layer of the same tier. A scene can insert a tier with
+:meth:`~geovista.geoplotter.GeoPlotterBase.add_tier`, give one a second name
+with :meth:`~geovista.geoplotter.GeoPlotterBase.alias_tier`, or take its whole
+order with ``GeoPlotter(tiers=[...])``. On a map, a layer is drawn over the
+layers beneath it by a depth bias of 256 units for each place in the order. On
+the globe the bias waits for the horizon clip. (:user:`claude`)
