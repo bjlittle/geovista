@@ -119,12 +119,9 @@ then open a :fab:`github` ``pull-request`` from that branch.
 .. mermaid::
     :align: center
     :caption: Shared-Repository Workflow
+    :config: {"theme": "base", "gitGraph": {"useMaxWidth": false}}
+    :title: bjlittle / geovista
 
-    ---
-    title: bjlittle / geovista
-    config:
-       theme: base
-    ---
     gitGraph
        commit id: "46b4308"
        commit id: "3046ae3"
