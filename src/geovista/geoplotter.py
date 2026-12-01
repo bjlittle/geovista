@@ -16,6 +16,8 @@ Notes
 from __future__ import annotations
 
 from collections.abc import Iterable
+from contextlib import contextmanager
+from dataclasses import dataclass, field
 from functools import lru_cache
 from types import MappingProxyType
 import typing
@@ -99,7 +101,7 @@ from .transform import (
 from .units import _Quantity
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Mapping
+    from collections.abc import Callable, Iterator, Mapping
 
     import numpy as np
     from numpy.typing import ArrayLike
@@ -378,6 +380,65 @@ def _names(tiers: Iterable[str], /) -> str:
     return ", ".join(repr(tier) for tier in tiers)
 
 
+def _default_tier(mesh: Any, heights: Any, depth: Any, /) -> str:
+    """Return the tier a mesh goes to by default (layers spec §4.1).
+
+    Parameters
+    ----------
+    mesh : Any
+        The mesh.
+    heights : Any
+        The heights it is given, in metres, or ``None``.
+    depth : Any
+        The depths it is given, or ``None``.
+
+    Returns
+    -------
+    str
+        ``"subsurface"`` given depths, or heights all below sea level, given or
+        carried; ``"lines"`` for a mesh of lines; ``"data"`` otherwise.
+
+    Notes
+    -----
+    .. versionadded:: 0.6.0
+
+    """
+    if depth is not None:
+        return "subsurface"
+    if heights is None and isinstance(mesh, pv.DataSet):
+        heights = _carried_heights(mesh)
+    if heights is not None:
+        values = np.asarray(heights, dtype=np.float64)
+        known = values[np.isfinite(values)]
+        if known.size and np.all(known < 0):
+            return "subsurface"
+    if isinstance(mesh, pv.PolyData) and mesh.n_cells and mesh.n_lines == mesh.n_cells:
+        return "lines"
+    return "data"
+
+
+@dataclass
+class _Call:
+    """The layers one call of a public method draws, one in each tier.
+
+    Notes
+    -----
+    .. versionadded:: 0.6.0
+
+    """
+
+    tier: str
+    """The tier of its layer, which nested calls join."""
+    labels: str | None = None
+    """The tier of its labels, if it draws any."""
+    anchor: Any = None
+    """The actor its layer is placed next to, if any."""
+    after: bool = True
+    """Whether its layer goes above the `anchor`, or below it."""
+    layers: dict[str, list[Any]] = field(default_factory=dict)
+    """The actors it drew, by tier."""
+
+
 class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
     """Base class with common behaviour for a geospatial aware plotter.
 
@@ -487,6 +548,10 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
             raise ValueError(emsg)
         self._tiers = order
         self._aliases: dict[str, str] = {}
+        # the layers of each tier, in order, each the actors one call drew there,
+        # and the call whose drawing nested calls join, while one is open
+        self._layers: dict[str, list[list[Any]]] = {}
+        self._open: _Call | None = None
 
     @property
     def globe(self) -> Globe:
@@ -672,6 +737,230 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
         )
         raise ValueError(emsg)
 
+    def _begin(
+        self,
+        tier: str | None,
+        above: pv.Actor | None,
+        below: pv.Actor | None,
+        /,
+        *,
+        default: str,
+        labels: bool = False,
+    ) -> _Call | None:
+        """Resolve where a call's layers go, before it draws anything.
+
+        Parameters
+        ----------
+        tier : str, optional
+            The tier the call is given, or ``None`` for its `default`.
+        above : Actor, optional
+            The actor, of the same tier, that the call's layer goes above.
+        below : Actor, optional
+            The actor, of the same tier, that the call's layer goes below.
+        default : str
+            The call's default tier.
+        labels : bool, default=False
+            Whether the call draws labels, which go to ``"labels"``.
+
+        Returns
+        -------
+        _Call or None
+            The call, or ``None`` for one nested in a call already open, whose
+            layers it joins.
+
+        Raises
+        ------
+        ValueError
+            If a tier is unknown, both `above` and `below` are given, or the
+            actor given is not a layer of the scene or of another tier.
+
+        Notes
+        -----
+        .. versionadded:: 0.6.0
+
+        """
+        if self._open is not None:
+            return None
+
+        if tier is None and default not in self._tiers and default not in self._aliases:
+            emsg = (
+                f"The scene has no tier {default!r}, the default of this layer, "
+                f"among its tiers {_names(self._tiers)}. Give a 'tier', or map "
+                f"{default!r} onto a tier with 'alias_tier'."
+            )
+            raise ValueError(emsg)
+
+        call = _Call(
+            tier=self._tier(default if tier is None else tier),
+            labels=self._tier("labels") if labels else None,
+        )
+
+        if above is not None and below is not None:
+            emsg = "Give 'above' or 'below' to place a layer, not both."
+            raise ValueError(emsg)
+
+        anchor = above if above is not None else below
+        if anchor is not None:
+            other = self._tier_of(anchor)
+            if other is None:
+                emsg = f"The actor {anchor!r} is not a layer of the scene."
+                raise ValueError(emsg)
+            if other != call.tier:
+                emsg = (
+                    f"A layer of tier {call.tier!r} cannot be placed next to one "
+                    f"of tier {other!r}."
+                )
+                raise ValueError(emsg)
+            call.anchor, call.after = anchor, above is not None
+
+        return call
+
+    def _end(self, call: _Call | None, actor: Any = None, /) -> None:
+        """Place the layers a call drew, or add an actor to the call open.
+
+        Parameters
+        ----------
+        call : _Call, optional
+            The call, or ``None`` for one nested in the call open.
+        actor : Any, optional
+            An actor the call drew, if any.
+
+        Notes
+        -----
+        .. versionadded:: 0.6.0
+
+        """
+        if call is None:
+            if actor is not None and self._open is not None:
+                self._open.layers.setdefault(self._open.tier, []).append(actor)
+            return
+
+        if actor is not None:
+            call.layers.setdefault(call.tier, []).append(actor)
+
+        self._prune()
+        for tier, actors in call.layers.items():
+            layers = self._layers.setdefault(tier, [])
+            index = len(layers)
+            if tier == call.tier and call.anchor is not None:
+                for i, layer in enumerate(layers):
+                    if any(item is call.anchor for item in layer):
+                        index = i + 1 if call.after else i
+            layers.insert(index, actors)
+
+    @contextmanager
+    def _drawing(
+        self,
+        tier: str | None,
+        above: pv.Actor | None,
+        below: pv.Actor | None,
+        /,
+        *,
+        labels: bool = False,
+    ) -> Iterator[None]:
+        """Open the layers of a call that draws lines, and any labels.
+
+        Parameters
+        ----------
+        tier : str, optional
+            The tier of its lines, defaulting to ``"lines"``.
+        above : Actor, optional
+            The actor, of the same tier, that its lines go above.
+        below : Actor, optional
+            The actor, of the same tier, that its lines go below.
+        labels : bool, default=False
+            Whether it draws labels.
+
+        Yields
+        ------
+        None
+            While the call draws, its nested calls joining its layers.
+
+        Notes
+        -----
+        .. versionadded:: 0.6.0
+
+        """
+        call = self._begin(tier, above, below, default="lines", labels=labels)
+        if call is None:
+            yield
+            return
+        self._open = call
+        try:
+            yield
+        finally:
+            self._open = None
+        self._end(call)
+
+    def _prune(self) -> None:
+        """Drop from each layer the actors no renderer of the scene holds.
+
+        Notes
+        -----
+        .. versionadded:: 0.6.0
+
+        """
+        held = {
+            id(actor)
+            for renderer in self.renderers
+            for actor in renderer.actors.values()
+        }
+        for tier, layers in self._layers.items():
+            kept = [[actor for actor in layer if id(actor) in held] for layer in layers]
+            self._layers[tier] = [layer for layer in kept if layer]
+
+    def _ranks(self) -> dict[Any, int]:
+        """Return the rank of each actor drawn in a tier (layers spec §4.1).
+
+        Returns
+        -------
+        dict
+            Each actor, mapped to its layer's place in the order, counted from
+            the base layer: positive above it, negative below it.
+
+        Notes
+        -----
+        .. versionadded:: 0.6.0
+
+        """
+        self._prune()
+        flat = [layer for tier in self._tiers for layer in self._layers.get(tier, [])]
+        below = sum(
+            len(self._layers.get(tier, []))
+            for tier in self._tiers[: self._tiers.index("base")]
+        )
+        # a scene with no base layer counts as if one sat in its tier
+        empty = 0 if self._layers.get("base") else 1
+        return {
+            actor: index - below + (empty if index >= below else 0)
+            for index, layer in enumerate(flat)
+            for actor in layer
+        }
+
+    def _tier_of(self, actor: Any, /) -> str | None:
+        """Return the tier an actor was drawn in.
+
+        Parameters
+        ----------
+        actor : Any
+            An actor of the scene.
+
+        Returns
+        -------
+        str or None
+            Its tier, or ``None`` if it is not a layer of the scene.
+
+        Notes
+        -----
+        .. versionadded:: 0.6.0
+
+        """
+        self._prune()
+        for tier, layers in self._layers.items():
+            if any(item is actor for layer in layers for item in layer):
+                return tier
+        return None
+
     def _add_graticule_labels(
         self,
         graticule: GraticuleGrid,
@@ -767,7 +1056,9 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
             # opinionated over-ride to disable label visibility filter
             point_labels_args["always_visible"] = False
 
-            self.add_point_labels(xyz, labels, name=name, **point_labels_args)
+            actor = self.add_point_labels(xyz, labels, name=name, **point_labels_args)
+            if self._open is not None and self._open.labels is not None:
+                self._open.layers.setdefault(self._open.labels, []).append(actor)
 
     def _warn_opacity(self) -> None:
         """Add textual warning for no opacity support to plotter scene.
@@ -875,7 +1166,7 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
             # lowered beneath the scene's globe, which it records
             mesh = resize(mesh, globe=self.globe, zlevel=zlevel, zscale=zscale)
 
-        return self.add_mesh(mesh, rtol=rtol, atol=atol, **kwargs)
+        return self.add_mesh(mesh, rtol=rtol, atol=atol, tier="base", **kwargs)
 
     def add_coastlines(
         self,
@@ -885,6 +1176,9 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
         zscale: float | None = None,
         rtol: float | None = None,
         atol: float | None = None,
+        tier: str | None = None,
+        above: pv.Actor | None = None,
+        below: pv.Actor | None = None,
         **kwargs: Any,
     ) -> pv.Actor | None:
         """Generate coastlines and add to the plotter scene.
@@ -909,6 +1203,15 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
         atol : float, optional
             The absolute tolerance for longitudes close to the 'wrap meridian' -
             see :func:`geovista.common.wrap` for more.
+        tier : str, optional
+            The tier of the layer, or an alias of it. Defaults to ``"lines"``.
+        above : Actor, optional
+            An actor of the same tier, returned by a method of the scene, that
+            the layer is placed directly above. Give `above` or `below`, not
+            both.
+        below : Actor, optional
+            An actor of the same tier, returned by a method of the scene, that
+            the layer is placed directly below.
         **kwargs : dict, optional
             See :meth:`pyvista.Plotter.add_mesh`.
 
@@ -934,11 +1237,11 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
             # pass through kwargs to "add_mesh" method
             kwargs.update({"zlevel": zlevel, "zscale": zscale})
 
-        mesh = coastlines(
-            resolution=resolution, globe=self.globe, zlevel=zlevel, zscale=zscale
-        )
-
-        return self.add_mesh(mesh, rtol=rtol, atol=atol, **kwargs)
+        with self._drawing(tier, above, below):
+            mesh = coastlines(
+                resolution=resolution, globe=self.globe, zlevel=zlevel, zscale=zscale
+            )
+            return self.add_mesh(mesh, rtol=rtol, atol=atol, **kwargs)
 
     def add_graticule(  # noqa: PLR0913
         self,
@@ -959,6 +1262,9 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
         mesh_args: dict[Any, Any] | None = None,
         point_labels_args: dict[Any, Any] | None = None,
         name: str | None = None,
+        tier: str | None = None,
+        above: pv.Actor | None = None,
+        below: pv.Actor | None = None,
     ) -> None:
         """Generate a graticule and add to the plotter scene.
 
@@ -1035,6 +1341,16 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
             will be replaced by the new actors. Note that the provided `name` will be
             prepended with ``meridian-`` or ``parallel-`` to form the names of the
             graticule actors.
+        tier : str, optional
+            The tier of the lines, or an alias of it. Defaults to ``"lines"``.
+            The labels go to ``"labels"``.
+        above : Actor, optional
+            An actor of the same tier, returned by a method of the scene, that
+            the layer is placed directly above. Give `above` or `below`, not
+            both.
+        below : Actor, optional
+            An actor of the same tier, returned by a method of the scene, that
+            the layer is placed directly below.
 
         Notes
         -----
@@ -1046,36 +1362,37 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
         else:
             num_samples = n_samples
 
-        self.add_meridians(
-            start=lon_start,
-            stop=lon_stop,
-            step=lon_step,
-            lat_step=lat_step,
-            n_samples=num_samples[0],
-            factor=factor,
-            show_labels=show_labels,
-            zlevel=zlevel,
-            zscale=zscale,
-            mesh_args=mesh_args,
-            point_labels_args=point_labels_args,
-            name=name,
-        )
-        self.add_parallels(
-            start=lat_start,
-            stop=lat_stop,
-            step=lat_step,
-            lon_step=lon_step,
-            n_samples=num_samples[1],
-            factor=factor,
-            poles_parallel=poles_parallel,
-            poles_label=poles_label,
-            show_labels=show_labels,
-            zlevel=zlevel,
-            zscale=zscale,
-            mesh_args=mesh_args,
-            point_labels_args=point_labels_args,
-            name=name,
-        )
+        with self._drawing(tier, above, below, labels=show_labels is not False):
+            self.add_meridians(
+                start=lon_start,
+                stop=lon_stop,
+                step=lon_step,
+                lat_step=lat_step,
+                n_samples=num_samples[0],
+                factor=factor,
+                show_labels=show_labels,
+                zlevel=zlevel,
+                zscale=zscale,
+                mesh_args=mesh_args,
+                point_labels_args=point_labels_args,
+                name=name,
+            )
+            self.add_parallels(
+                start=lat_start,
+                stop=lat_stop,
+                step=lat_step,
+                lon_step=lon_step,
+                n_samples=num_samples[1],
+                factor=factor,
+                poles_parallel=poles_parallel,
+                poles_label=poles_label,
+                show_labels=show_labels,
+                zlevel=zlevel,
+                zscale=zscale,
+                mesh_args=mesh_args,
+                point_labels_args=point_labels_args,
+                name=name,
+            )
 
     def add_mesh(  # type: ignore[override]  # typing spec §3.5
         self,
@@ -1089,6 +1406,9 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
         zscale: float | None = None,
         rtol: float | None = None,
         atol: float | None = None,
+        tier: str | None = None,
+        above: pv.Actor | None = None,
+        below: pv.Actor | None = None,
         **kwargs: Any,
     ) -> pv.Actor | None:
         """Add the `mesh` to the plotter scene.
@@ -1129,6 +1449,17 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
         atol : float, optional
             The absolute tolerance for longitudes close to the 'wrap meridian' -
             see :func:`geovista.common.wrap` for more.
+        tier : str, optional
+            The tier of the layer, or an alias of it. Defaults to
+            ``"subsurface"`` for a mesh given depths, or heights all below sea
+            level, ``"lines"`` for a mesh of lines, and ``"data"`` otherwise.
+        above : Actor, optional
+            An actor of the same tier, returned by a method of the scene, that
+            the layer is placed directly above. Give `above` or `below`, not
+            both.
+        below : Actor, optional
+            An actor of the same tier, returned by a method of the scene, that
+            the layer is placed directly below.
         **kwargs : dict, optional
             See :meth:`pyvista.Plotter.add_mesh`.
 
@@ -1168,6 +1499,10 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
         ):
             # a height and a z-level are never given together (heights spec §4.4)
             _refuse_zlevel(zlevel)
+
+        call = self._begin(
+            tier, above, below, default=_default_tier(mesh, heights, depth)
+        )
 
         if heights is not None:
             keyword = "height" if depth is None else "depth"
@@ -1326,6 +1661,8 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
 
             result = super().add_mesh(mesh, **kwargs)
 
+        self._end(call, result)
+
         return result
 
     def _with_heights(
@@ -1475,6 +1812,9 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
         mesh_args: dict[Any, Any] | None = None,
         point_labels_args: dict[Any, Any] | None = None,
         name: str | None = None,
+        tier: str | None = None,
+        above: pv.Actor | None = None,
+        below: pv.Actor | None = None,
     ) -> None:
         """Generate a line of constant longitude and add to the plotter scene.
 
@@ -1516,6 +1856,16 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
             will be replaced by the new actor. Note that the provided `name` will be
             prepended with ``meridian-`` along with the longitude to form the name
             of the added meridian/actors.
+        tier : str, optional
+            The tier of the lines, or an alias of it. Defaults to ``"lines"``.
+            The labels go to ``"labels"``.
+        above : Actor, optional
+            An actor of the same tier, returned by a method of the scene, that
+            the layer is placed directly above. Give `above` or `below`, not
+            both.
+        below : Actor, optional
+            An actor of the same tier, returned by a method of the scene, that
+            the layer is placed directly below.
 
         Notes
         -----
@@ -1534,6 +1884,9 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
             mesh_args=mesh_args,
             point_labels_args=point_labels_args,
             name=name,
+            tier=tier,
+            above=above,
+            below=below,
         )
 
     def add_meridians(
@@ -1551,6 +1904,9 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
         mesh_args: dict[Any, Any] | None = None,
         point_labels_args: dict[Any, Any] | None = None,
         name: str | None = None,
+        tier: str | None = None,
+        above: pv.Actor | None = None,
+        below: pv.Actor | None = None,
     ) -> None:
         """Generate lines of constant longitude and add to the plotter scene.
 
@@ -1603,6 +1959,16 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
             will be replaced by the new actor. Note that the provided `name` will be
             prepended with ``meridian-`` along with the longitude to form the name of
             the added meridians/actors.
+        tier : str, optional
+            The tier of the lines, or an alias of it. Defaults to ``"lines"``.
+            The labels go to ``"labels"``.
+        above : Actor, optional
+            An actor of the same tier, returned by a method of the scene, that
+            the layer is placed directly above. Give `above` or `below`, not
+            both.
+        below : Actor, optional
+            An actor of the same tier, returned by a method of the scene, that
+            the layer is placed directly below.
 
         Notes
         -----
@@ -1612,65 +1978,66 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
         if show_labels is None:
             show_labels = False if gvc.GEOVISTA_IMAGE_TESTING else GRATICULE_SHOW_LABELS
 
-        if zlevel is None:
-            zlevel = ZTRANSFORM_FACTOR if planar(self.crs) else GRATICULE_ZLEVEL
+        with self._drawing(tier, above, below, labels=bool(show_labels)):
+            if zlevel is None:
+                zlevel = ZTRANSFORM_FACTOR if planar(self.crs) else GRATICULE_ZLEVEL
 
-        if mesh_args is None:
-            mesh_args = {}
+            if mesh_args is None:
+                mesh_args = {}
 
-        if point_labels_args is None:
-            point_labels_args = {}
+            if point_labels_args is None:
+                point_labels_args = {}
 
-        closed_interval = planar(self.crs)
-        central_meridian = get_central_meridian(self.crs)
+            closed_interval = planar(self.crs)
+            central_meridian = get_central_meridian(self.crs)
 
-        meridians = create_meridians(
-            start=start,
-            stop=stop,
-            step=step,
-            lat_step=lat_step,
-            n_samples=n_samples,
-            factor=factor,
-            closed_interval=closed_interval,
-            central_meridian=central_meridian,
-            globe=self.globe,
-            zlevel=zlevel,
-            zscale=zscale,
-        )
-
-        if zlevel is not None:
-            mesh_args["zlevel"] = zlevel
-
-        if zscale is not None:
-            mesh_args["zscale"] = zscale
-
-        labels = (
-            label.replace("°", "")
-            for label in meridians.labels[: len(meridians.blocks)]
-        )
-        mesh_names = []
-
-        for label, mesh in zip(labels, meridians.blocks, strict=True):
-            address = f"{type(mesh).__name__}({mesh.GetAddressAsString('')})"
-            postfix = f"{address}" if name is None else f"{name}-{address}"
-            mesh_name = f"meridian-{label}-{postfix}"
-            mesh_names.append(mesh_name)
-            self.add_mesh(mesh, name=mesh_name, **mesh_args)
-
-        if show_labels:
-            if len(mesh_names) == 1:
-                (labels_name,) = mesh_names
-            else:
-                labels_name = "meridian" if name is None else f"meridian-{name}"
-
-            # note that pyvista will automatically append "-labels" to the actor name
-            self._add_graticule_labels(
-                meridians,
+            meridians = create_meridians(
+                start=start,
+                stop=stop,
+                step=step,
+                lat_step=lat_step,
+                n_samples=n_samples,
+                factor=factor,
+                closed_interval=closed_interval,
+                central_meridian=central_meridian,
+                globe=self.globe,
                 zlevel=zlevel,
                 zscale=zscale,
-                point_labels_args=point_labels_args,
-                name=labels_name,
             )
+
+            if zlevel is not None:
+                mesh_args["zlevel"] = zlevel
+
+            if zscale is not None:
+                mesh_args["zscale"] = zscale
+
+            labels = (
+                label.replace("°", "")
+                for label in meridians.labels[: len(meridians.blocks)]
+            )
+            mesh_names = []
+
+            for label, mesh in zip(labels, meridians.blocks, strict=True):
+                address = f"{type(mesh).__name__}({mesh.GetAddressAsString('')})"
+                postfix = f"{address}" if name is None else f"{name}-{address}"
+                mesh_name = f"meridian-{label}-{postfix}"
+                mesh_names.append(mesh_name)
+                self.add_mesh(mesh, name=mesh_name, **mesh_args)
+
+            if show_labels:
+                if len(mesh_names) == 1:
+                    (labels_name,) = mesh_names
+                else:
+                    labels_name = "meridian" if name is None else f"meridian-{name}"
+
+                # pyvista appends "-labels" to the actor name
+                self._add_graticule_labels(
+                    meridians,
+                    zlevel=zlevel,
+                    zscale=zscale,
+                    point_labels_args=point_labels_args,
+                    name=labels_name,
+                )
 
     def add_parallel(
         self,
@@ -1687,6 +2054,9 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
         mesh_args: dict[Any, Any] | None = None,
         point_labels_args: dict[Any, Any] | None = None,
         name: str | None = None,
+        tier: str | None = None,
+        above: pv.Actor | None = None,
+        below: pv.Actor | None = None,
     ) -> None:
         """Generate a line of constant latitude and add to the plotter scene.
 
@@ -1731,6 +2101,16 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
             will be replaced by the new actor. Note that the provided `name` will be
             prepended with ``parallel-`` along with the latitude to form the name of
             the added parallel/actor.
+        tier : str, optional
+            The tier of the lines, or an alias of it. Defaults to ``"lines"``.
+            The labels go to ``"labels"``.
+        above : Actor, optional
+            An actor of the same tier, returned by a method of the scene, that
+            the layer is placed directly above. Give `above` or `below`, not
+            both.
+        below : Actor, optional
+            An actor of the same tier, returned by a method of the scene, that
+            the layer is placed directly below.
 
         Notes
         -----
@@ -1750,9 +2130,12 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
             mesh_args=mesh_args,
             point_labels_args=point_labels_args,
             name=name,
+            tier=tier,
+            above=above,
+            below=below,
         )
 
-    def add_parallels(
+    def add_parallels(  # noqa: PLR0913
         self,
         *,
         start: float | Quantity | None = None,
@@ -1769,6 +2152,9 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
         mesh_args: dict[Any, Any] | None = None,
         point_labels_args: dict[Any, Any] | None = None,
         name: str | None = None,
+        tier: str | None = None,
+        above: pv.Actor | None = None,
+        below: pv.Actor | None = None,
     ) -> None:
         """Generate lines of constant latitude and add to the plotter scene.
 
@@ -1828,6 +2214,16 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
             will be replaced by the new actor. Note that the provided `name` will be
             prepended with ``-parallel`` along with the latitude to form the name of
             the added parallels/actors.
+        tier : str, optional
+            The tier of the lines, or an alias of it. Defaults to ``"lines"``.
+            The labels go to ``"labels"``.
+        above : Actor, optional
+            An actor of the same tier, returned by a method of the scene, that
+            the layer is placed directly above. Give `above` or `below`, not
+            both.
+        below : Actor, optional
+            An actor of the same tier, returned by a method of the scene, that
+            the layer is placed directly below.
 
         Notes
         -----
@@ -1837,65 +2233,66 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
         if show_labels is None:
             show_labels = False if gvc.GEOVISTA_IMAGE_TESTING else GRATICULE_SHOW_LABELS
 
-        if zlevel is None:
-            zlevel = ZTRANSFORM_FACTOR if planar(self.crs) else GRATICULE_ZLEVEL
+        with self._drawing(tier, above, below, labels=bool(show_labels)):
+            if zlevel is None:
+                zlevel = ZTRANSFORM_FACTOR if planar(self.crs) else GRATICULE_ZLEVEL
 
-        if mesh_args is None:
-            mesh_args = {}
+            if mesh_args is None:
+                mesh_args = {}
 
-        if point_labels_args is None:
-            point_labels_args = {}
+            if point_labels_args is None:
+                point_labels_args = {}
 
-        # TODO @bjlittle: Fix behaviour of longitudes at poles.
-        poles_parallel = False
+            # TODO @bjlittle: Fix behaviour of longitudes at poles.
+            poles_parallel = False
 
-        parallels = create_parallels(
-            start=start,
-            stop=stop,
-            step=step,
-            lon_step=lon_step,
-            n_samples=n_samples,
-            factor=factor,
-            poles_parallel=poles_parallel,
-            poles_label=poles_label,
-            globe=self.globe,
-            zlevel=zlevel,
-            zscale=zscale,
-        )
-
-        if zlevel is not None:
-            mesh_args["zlevel"] = zlevel
-
-        if zscale is not None:
-            mesh_args["zscale"] = zscale
-
-        labels = (
-            label.replace("°", "")
-            for label in parallels.labels[: len(parallels.blocks)]
-        )
-        mesh_names = []
-
-        for label, mesh in zip(labels, parallels.blocks, strict=True):
-            address = f"{type(mesh).__name__}({mesh.GetAddressAsString('')})"
-            postfix = f"{address}" if name is None else f"{name}-{address}"
-            mesh_name = f"parallel-{label}-{postfix}"
-            mesh_names.append(mesh_name)
-            self.add_mesh(mesh, name=mesh_name, **mesh_args)
-
-        if show_labels:
-            if len(mesh_names) == 1:
-                (labels_name,) = mesh_names
-            else:
-                labels_name = "parallel" if name is None else f"parallel-{name}"
-
-            # note that pyvista will automatically append "-labels" to the actor name
-            self._add_graticule_labels(
-                parallels,
+            parallels = create_parallels(
+                start=start,
+                stop=stop,
+                step=step,
+                lon_step=lon_step,
+                n_samples=n_samples,
+                factor=factor,
+                poles_parallel=poles_parallel,
+                poles_label=poles_label,
+                globe=self.globe,
                 zlevel=zlevel,
                 zscale=zscale,
-                point_labels_args=point_labels_args,
-                name=labels_name,
             )
+
+            if zlevel is not None:
+                mesh_args["zlevel"] = zlevel
+
+            if zscale is not None:
+                mesh_args["zscale"] = zscale
+
+            labels = (
+                label.replace("°", "")
+                for label in parallels.labels[: len(parallels.blocks)]
+            )
+            mesh_names = []
+
+            for label, mesh in zip(labels, parallels.blocks, strict=True):
+                address = f"{type(mesh).__name__}({mesh.GetAddressAsString('')})"
+                postfix = f"{address}" if name is None else f"{name}-{address}"
+                mesh_name = f"parallel-{label}-{postfix}"
+                mesh_names.append(mesh_name)
+                self.add_mesh(mesh, name=mesh_name, **mesh_args)
+
+            if show_labels:
+                if len(mesh_names) == 1:
+                    (labels_name,) = mesh_names
+                else:
+                    labels_name = "parallel" if name is None else f"parallel-{name}"
+
+                # pyvista appends "-labels" to the actor name
+                self._add_graticule_labels(
+                    parallels,
+                    zlevel=zlevel,
+                    zscale=zscale,
+                    point_labels_args=point_labels_args,
+                    name=labels_name,
+                )
 
     def add_points(  # type: ignore[override]  # typing spec §3.5
         self,
@@ -1911,6 +2308,9 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
         vertical_units: str | None = None,
         zlevel: int | ArrayLike | None = None,
         zscale: float | None = None,
+        tier: str | None = None,
+        above: pv.Actor | None = None,
+        below: pv.Actor | None = None,
         **kwargs: Any,
     ) -> pv.Actor | None:
         """Add points to the plotter scene.
@@ -1973,6 +2373,16 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
         zscale : float, optional
             The proportional multiplier for z-axis `zlevel`. Defaults to
             :data:`geovista.common.ZLEVEL_SCALE`.
+        tier : str, optional
+            The tier of the layer, or an alias of it. Defaults to
+            ``"subsurface"`` given a `depth`, and as :meth:`add_mesh` otherwise.
+        above : Actor, optional
+            An actor of the same tier, returned by a method of the scene, that
+            the layer is placed directly above. Give `above` or `below`, not
+            both.
+        below : Actor, optional
+            An actor of the same tier, returned by a method of the scene, that
+            the layer is placed directly below.
         **kwargs : dict, optional
             See :meth:`pyvista.Plotter.add_mesh`.
 
@@ -2100,7 +2510,19 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
         if "texture" in kwargs:
             _ = kwargs.pop("texture")
 
-        return self.add_mesh(mesh, style=style, scalars=scalars, **heights, **kwargs)
+        if tier is None and depth is not None:
+            tier = "subsurface"
+
+        return self.add_mesh(
+            mesh,
+            style=style,
+            scalars=scalars,
+            tier=tier,
+            above=above,
+            below=below,
+            **heights,
+            **kwargs,
+        )
 
     def view_poi(
         self,

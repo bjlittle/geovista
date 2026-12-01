@@ -33,3 +33,15 @@ def test_radius_is_gone():
     """The radius keyword is refused."""
     with pytest.raises(TypeError, match="radius"):
         GeoPlotter().add_coastlines(radius=1.0)
+
+
+def test_tier_default():
+    """Test coastlines go to the lines tier (layers spec §4.1)."""
+    plotter = GeoPlotter()
+    assert plotter._tier_of(plotter.add_coastlines()) == "lines"
+
+
+def test_tier_given():
+    """Test coastlines go to the tier given."""
+    plotter = GeoPlotter()
+    assert plotter._tier_of(plotter.add_coastlines(tier="data")) == "data"

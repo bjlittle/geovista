@@ -80,7 +80,9 @@ def test_points_mesh_with_no_crs(mocker, sphere, crs):
     actor = mocker.sentinel.actor
     _ = mocker.patch("geovista.geoplotter.GeoPlotterBase.add_mesh", return_value=actor)
     _ = p.add_points(sphere, crs=crs)
-    p.add_mesh.assert_called_once_with(sphere, style="points", scalars=None)
+    p.add_mesh.assert_called_once_with(
+        sphere, style="points", scalars=None, tier=None, above=None, below=None
+    )
     assert has_wkt(sphere)
     expected = WGS84 if crs is None else crs
     assert from_wkt(sphere) == expected
@@ -100,7 +102,9 @@ def test_points_mesh_with_scalars(mocker, sphere):
     _ = mocker.patch("geovista.geoplotter.GeoPlotterBase.add_mesh")
     scalars = mocker.sentinel.scalars
     _ = p.add_points(sphere, scalars=scalars)
-    p.add_mesh.assert_called_once_with(sphere, style="points", scalars=scalars)
+    p.add_mesh.assert_called_once_with(
+        sphere, style="points", scalars=scalars, tier=None, above=None, below=None
+    )
 
 
 def test_texture_kwarg_pop(mocker, sphere):
@@ -109,7 +113,9 @@ def test_texture_kwarg_pop(mocker, sphere):
     _ = mocker.patch("geovista.geoplotter.GeoPlotterBase.add_mesh")
     texture = mocker.sentinel.texture
     _ = p.add_points(sphere, texture=texture)
-    p.add_mesh.assert_called_once_with(sphere, style="points", scalars=None)
+    p.add_mesh.assert_called_once_with(
+        sphere, style="points", scalars=None, tier=None, above=None, below=None
+    )
 
 
 @pytest.mark.parametrize(("xs", "ys"), [(None, True), (True, None)])
@@ -145,7 +151,9 @@ def test_xs_ys(mocker):
     Transform.from_points.assert_called_once_with(
         xs, ys, crs=crs, globe=p.globe, zlevel=zlevel, zscale=zscale
     )
-    p.add_mesh.assert_called_once_with(mesh, style="points", scalars=scalars)
+    p.add_mesh.assert_called_once_with(
+        mesh, style="points", scalars=scalars, tier=None, above=None, below=None
+    )
 
 
 def test_xy_ys_scalars_name_warnings(mocker):
@@ -386,3 +394,14 @@ def test_refuses_heights_for_points_with_a_zlevel():
     cloud = Transform.from_points(LONS, LATS)
     with pytest.raises(ValueError, match=r"never given together"):
         GeoPlotter().add_points(points=cloud, height=HEIGHTS, zlevel=1)
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "expected"),
+    [({}, "data"), ({"depth": 500}, "subsurface"), ({"depth": -500}, "subsurface")],
+)
+def test_tier_default(kwargs, expected):
+    """Test points go to the data tier, or below the base layer given depths."""
+    plotter = GeoPlotter()
+    actor = plotter.add_points(xs=[0, 10], ys=[0, 10], **kwargs)
+    assert plotter._tier_of(actor) == expected
