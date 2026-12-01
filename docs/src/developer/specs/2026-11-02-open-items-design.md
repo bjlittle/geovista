@@ -270,6 +270,31 @@ Graduating, the item's title becomes the scope of a new row, `not started` or a
 it: the row cites it, as a `not started` row may (docs spec §3.6), and the issue keeps its
 label until the row lands, so the label still finds every gap in flight.
 
+```{mermaid}
+:alt: A state diagram of an open item. While a row that hasn't landed owes it, it is Open, or Deferred once moved to a later row, and it may be moved once more. It then ends Resolved, Abandoned or Graduated.
+:caption: The states of an open item, and what moves it between them.
+
+stateDiagram-v2
+    direction TB
+    state "❓ Open" as Open
+    state "⏭️ Deferred" as Deferred
+    state "🏁 Resolved" as Resolved
+    state "🚫 Abandoned" as Abandoned
+    state "🎓 Graduated" as Graduated
+    [*] --> Owed: a gap is found
+    state "owed by a row that hasn't landed" as Owed {
+        [*] --> Open
+        Open --> Deferred: moved to a later row
+        Deferred --> Deferred: moved once more, the last
+    }
+    Owed --> Resolved: settled
+    Owed --> Abandoned: dropped
+    Owed --> Graduated: promoted to a new row
+    Resolved --> [*]
+    Abandoned --> [*]
+    Graduated --> [*]
+```
+
 (items-spec-3-7)=
 ### 3.7 What the Suite Holds
 

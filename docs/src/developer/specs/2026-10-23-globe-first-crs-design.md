@@ -436,6 +436,22 @@ and the full path runs, which is correct but slower.
 The mapping is also the record of what was kept, cut and removed, which
 §4.6 relies on.
 
+```{mermaid}
+:alt: A flowchart. The mesh's geometry, the CRS, the datum operation, the domain and the globe model make the cache key. On a miss, the cutting engine cuts and projects the mesh and records a mapping; on a hit, the cached mapping is used. Each frame's values pass through the mapping with NumPy, and GeoPlotter updates its mesh's arrays in place. The mapping also accounts for every cell.
+:caption: Cut once, map many: the geometry is worked out once per key, and each frame only moves values.
+
+flowchart TD
+    key["cache key<br/>geometry · CRS · datum operation<br/>domain · globe model"]
+    key --> cached{"mapping<br/>cached?"}
+    cached -- "no: geometry changed" --> engine["cutting engine<br/>cut and project"]
+    engine --> mapping[("mapping<br/>source of each cell and point<br/>weights of each new point<br/>Jacobian of each vector point")]
+    cached -- yes --> mapping
+    frame(["each frame's values"]) --> apply["NumPy indexing,<br/>weights and linear maps"]
+    mapping --> apply
+    apply --> plotter["GeoPlotter updates its<br/>mesh's arrays in place"]
+    mapping -.-> account["the account of<br/>every cell"]
+```
+
 (crs-spec-4-6)=
 ### 4.6 Accounting for Every Cell
 
