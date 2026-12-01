@@ -16,14 +16,20 @@ NAMED = r"'subsurface', 'base', 'data', 'lines', 'labels'"
 
 
 def test_above():
-    """Test a tier is inserted above another."""
+    """Test a tier is inserted above another.
+
+    Holds layers spec §2 decision 4.
+    """
     plotter = GeoPlotter()
     plotter.add_tier("ice", above="base")
     assert plotter.tiers == ("subsurface", "base", "ice", "data", "lines", "labels")
 
 
 def test_below():
-    """Test a tier is inserted below another."""
+    """Test a tier is inserted below another.
+
+    Holds layers spec §2 decision 4.
+    """
     plotter = GeoPlotter()
     plotter.add_tier("ice", below="data")
     assert plotter.tiers == ("subsurface", "base", "ice", "data", "lines", "labels")

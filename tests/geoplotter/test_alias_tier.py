@@ -16,7 +16,10 @@ NAMED = r"'subsurface', 'base', 'data', 'lines', 'labels'"
 
 
 def test_alias():
-    """Test an alias names its tier."""
+    """Test an alias names its tier.
+
+    Holds layers spec §2 decision 4.
+    """
     plotter = GeoPlotter()
     plotter.alias_tier("sea", "base")
     assert plotter._tier("sea") == "base"
@@ -24,7 +27,10 @@ def test_alias():
 
 
 def test_alias_of_an_alias():
-    """Test an alias of an alias names the same tier, reported by its own name."""
+    """Test an alias of an alias names the same tier, reported by its own name.
+
+    Holds layers spec §2 decision 4.
+    """
     plotter = GeoPlotter()
     plotter.alias_tier("sea", "base")
     plotter.alias_tier("ocean", "sea")
@@ -33,7 +39,10 @@ def test_alias_of_an_alias():
 
 
 def test_unknown_name_refused():
-    """Test a name that is neither a tier nor an alias is refused, naming the tiers."""
+    """Test a name that is neither a tier nor an alias is refused, naming the tiers.
+
+    Holds layers spec §2 decision 4.
+    """
     with pytest.raises(ValueError, match=NAMED):
         _ = GeoPlotter()._tier("magma")
 

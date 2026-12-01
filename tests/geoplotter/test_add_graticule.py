@@ -51,7 +51,10 @@ def test_graticule_actor_naming(name):
 
 
 def test_tier_default():
-    """Test the lines go to the lines tier, the labels to labels (decision 8)."""
+    """Test the lines go to the lines tier, the labels to labels (decision 8).
+
+    Holds layers spec §2 decision 8.
+    """
     plotter = GeoPlotter()
     before = set(plotter.actors.values())
     assert plotter.add_graticule(show_labels=True) is None
@@ -60,7 +63,10 @@ def test_tier_default():
 
 
 def test_tier_given():
-    """Test the lines go to the tier given, the labels stay in labels."""
+    """Test the lines go to the tier given, the labels stay in labels.
+
+    Holds layers spec §2 decision 8.
+    """
     plotter = GeoPlotter()
     before = set(plotter.actors.values())
     plotter.add_graticule(show_labels=True, tier="data")

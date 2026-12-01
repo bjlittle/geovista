@@ -36,7 +36,10 @@ def _rank(plotter: GeoPlotter, actor: vtkProp) -> int:
 
 
 def test_ranks_count_from_the_base():
-    """Test the base layer has rank 0, those above it count up, below down."""
+    """Test the base layer has rank 0, those above it count up, below down.
+
+    Holds layers spec §2 decision 3.
+    """
     plotter = GeoPlotter()
     base = plotter.add_base_layer()
     first = plotter.add_mesh(_cells())
@@ -62,7 +65,10 @@ def test_no_base_layer():
 
 
 def test_the_order_added():
-    """Test layers of one tier keep the order they were added."""
+    """Test layers of one tier keep the order they were added.
+
+    Holds layers spec §2 decision 3.
+    """
     plotter = GeoPlotter()
     first = plotter.add_mesh(_cells())
     second = plotter.add_mesh(_cells())
@@ -70,7 +76,10 @@ def test_the_order_added():
 
 
 def test_above_and_below():
-    """Test a layer placed above or below another lands right next to it."""
+    """Test a layer placed above or below another lands right next to it.
+
+    Holds layers spec §2 decision 3.
+    """
     plotter = GeoPlotter()
     first = plotter.add_mesh(_cells())
     second = plotter.add_mesh(_cells())
@@ -81,7 +90,10 @@ def test_above_and_below():
 
 
 def test_above_another_tier_is_refused():
-    """Test a layer cannot be placed next to one of another tier."""
+    """Test a layer cannot be placed next to one of another tier.
+
+    Holds layers spec §2 decision 3.
+    """
     plotter = GeoPlotter()
     coast = plotter.add_mesh(_line())
     count = len(plotter.actors)
@@ -109,7 +121,10 @@ def test_above_an_actor_not_in_the_scene_is_refused():
 
 
 def test_the_graticule_is_one_layer():
-    """Test a graticule's lines share one rank, and its labels another."""
+    """Test a graticule's lines share one rank, and its labels another.
+
+    Holds layers spec §2 decision 8.
+    """
     plotter = GeoPlotter()
     before = set(plotter.actors.values())
     plotter.add_graticule(show_labels=True)
@@ -122,7 +137,10 @@ def test_the_graticule_is_one_layer():
 
 
 def test_the_graticule_takes_tier_and_below():
-    """Test a graticule's lines go to the tier given, next to another layer."""
+    """Test a graticule's lines go to the tier given, next to another layer.
+
+    Holds layers spec §2 decision 8.
+    """
     plotter = GeoPlotter()
     first = plotter.add_mesh(_cells())
     before = set(plotter.actors.values())
@@ -133,7 +151,10 @@ def test_the_graticule_takes_tier_and_below():
 
 
 def test_add_tier_shifts_the_ranks():
-    """Test a layer in a tier added below the data comes before it."""
+    """Test a layer in a tier added below the data comes before it.
+
+    Holds layers spec §2 decision 4.
+    """
     plotter = GeoPlotter()
     first = plotter.add_mesh(_cells())
     plotter.add_tier("ice", below="data")
@@ -161,7 +182,10 @@ def test_an_empty_mesh_adds_no_layer():
 
 
 def test_a_missing_default_tier_is_refused():
-    """Test a layer whose default tier the scene lacks is refused, until aliased."""
+    """Test a layer whose default tier the scene lacks is refused, until aliased.
+
+    Holds layers spec §2 decision 4.
+    """
     plotter = GeoPlotter(tiers=["base", "data"])
     count = len(plotter.actors)
     with pytest.raises(ValueError, match="alias_tier"):

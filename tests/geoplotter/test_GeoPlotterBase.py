@@ -58,14 +58,20 @@ TIERS = ("subsurface", "base", "data", "lines", "labels")
 
 
 def test_tiers_default():
-    """Test a scene has the built-in tiers, bottom to top, and no alias."""
+    """Test a scene has the built-in tiers, bottom to top, and no alias.
+
+    Holds layers spec §2 decision 3.
+    """
     plotter = GeoPlotter()
     assert plotter.tiers == TIERS
     assert dict(plotter.tier_aliases) == {}
 
 
 def test_tiers_given():
-    """Test a scene takes the whole order of its tiers at once."""
+    """Test a scene takes the whole order of its tiers at once.
+
+    Holds layers spec §2 decision 4.
+    """
     assert GeoPlotter(tiers=["base", "data"]).tiers == ("base", "data")
 
 

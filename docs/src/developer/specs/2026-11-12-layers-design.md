@@ -559,13 +559,20 @@ Each carries the status grammar of docs spec §3.6.
    (§4.4), so layers that meet at one height fight. An oceanographer inside the ocean,
    looking up or out, needs a layering of its own, with the base layer, the tiers and the
    clip read from inside, which discussion {issue}`2440` first raised.
+6. **❓ Open** (🔎 2026-12-01, {pull}`3050` · 🎯 row 9 of §9 · 🎫 {issue}`3053`) — **The
+   map's remaining offsets.** Row 1 brought the bias to the map and set the graticule lines'
+   lift there to 0, but kept two offsets that §4.5 has no use for. Not lowering the base layer
+   moves five image baselines past their tolerance, which are drawn again through
+   `geovista-data`, and the coastlines cannot be drawn at sea level on a map until slicing
+   them at the render radius works, {issue}`3052`. Neither shows: the base layer takes no
+   bias, at rank 0, and the coastlines' lift is about 1.9 km on the default globe.
 
 (layers-spec-9)=
 ## 9. Roadmap
 
 | # | Scope | Status |
 |---|---|---|
-| 1 | Tiers: the built-in tiers, `tier=`, `above=` and `below=`, `add_tier`, `alias_tier`, `GeoPlotter(tiers=...)`, `GeoPlotter.tiers` and `GeoPlotter.tier_aliases`, the defaults of each method, the refusals, and the bias by rank on a map | 🚧 in progress ({pull}`3050`) |
+| 1 | Tiers: the built-in tiers, `tier=`, `above=` and `below=`, `add_tier`, `alias_tier`, `GeoPlotter(tiers=...)`, `GeoPlotter.tiers` and `GeoPlotter.tier_aliases`, the defaults of each method, the refusals, and the bias by rank on a map | ✅ landed (2026-12-01, {pull}`3050`) |
 | 2 | The globe: the bias by rank, the base layer lowered by its actor, the horizon clip of each layer following the camera, the camera below the surface, labels (§8 item 1), and §3's measures as tests · 🔗 after row 1 | 📋 not started |
 | 3 | The lift, on the globe and on a map · 🔗 after row 2 | 📋 not started |
 | 4 | The web: the bias written into each `.vtksz` of the documentation build, and the issue and pull request upstream · 🔗 after row 3 | 📋 not started |
@@ -573,14 +580,16 @@ Each carries the status grammar of docs spec §3.6.
 | 6 | Data draped over terrain | 💡 candidate: a user asks for it, which no check can observe |
 | 7 | The interim bias of row 4 removed | 💡 candidate: trame writes the bias |
 | 8 | The view from below the surface | 💡 candidate: a scientist shows a scene from below the surface |
+| 9 | On a map, the base layer's lowering and the coastlines' lift set to 0, and the image baselines they move drawn again (§8 item 6) · 🔗 after row 1 | 📋 not started |
 
 Statuses follow docs spec §3.6. Together, rows 1 to 4 are row 4 of globe spec §9. Row 1
 brings the bias to the map alone: on the globe it arrives in row 2 with the clip, so that no
 release pulls the far side into view. Row 2 needs a renderer in CI, which the image tests
 already have.
 
-Each row sets to 0 the built-in offset that its own mechanism replaces: row 1 the coastlines'
-lift on a map, and row 2 the base layer's and the lines' z-levels on the globe, so that no
+Each row sets to 0 the built-in offset that its own mechanism replaces: row 1 the graticule
+lines' lift on a map, row 9 the base layer's lowering and the coastlines' lift on a map
+(§8 item 6), and row 2 the base layer's and the lines' z-levels on the globe, so that no
 layer is offset twice. A `zlevel` that a user gives keeps its meaning until
 row 5 of globe spec §9 removes it, and the lift of row 3 refuses one other than 0.
 
@@ -603,9 +612,9 @@ Each row follows ledger spec §3.4.
 |---|---|---|---|
 | §2 decision 1 | row 2 of §9 | ⏳ pending | |
 | §2 decision 2 | row 2 of §9 | ⏳ pending | |
-| §2 decision 3 | row 1 of §9 | ⏳ pending | |
-| §2 decision 4 | row 1 of §9 | ⏳ pending | |
+| §2 decision 3 | row 1 of §9 | ✅ verified (2026-12-01, {pull}`3050`) | `tests/geoplotter/test__ranks.py`, `tests/geoplotter/test_GeoPlotterBase.py`, `tests/geoplotter/test_add_mesh.py` |
+| §2 decision 4 | row 1 of §9 | ✅ verified (2026-12-01, {pull}`3050`) | `tests/geoplotter/test_add_tier.py`, `tests/geoplotter/test_alias_tier.py`, `tests/geoplotter/test_GeoPlotterBase.py`, `tests/geoplotter/test__ranks.py`, `tests/geoplotter/test_add_mesh.py` |
 | §2 decision 5 | row 2 of §9 | ⏳ pending | |
 | §2 decision 6 | row 2 of §9 | ⏳ pending | |
 | §2 decision 7 | row 4 of §9 | ⏳ pending | |
-| §2 decision 8 | row 1 of §9 | ⏳ pending | |
+| §2 decision 8 | row 1 of §9 | ✅ verified (2026-12-01, {pull}`3050`) | `tests/geoplotter/test__ranks.py`, `tests/geoplotter/test_add_graticule.py` |
