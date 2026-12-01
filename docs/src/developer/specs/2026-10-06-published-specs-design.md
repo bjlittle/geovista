@@ -560,7 +560,7 @@ records why they were left.
 | 9 | Figures read as MyST reads them, for the forms of item 6 of §8 | ✅ landed (2026-11-30, {pull}`3020`) |
 | 10 | The specifications index for a large collection: the settled specifications apart from those still moving, or a page for each family | 💡 candidate: the collection reaches 25 specifications |
 | 11 | Figures read as MyST reads them, for the forms of item 7 of §8 · 🔗 after row 9 | ✅ landed (2026-12-01, {pull}`3047`) |
-| 12 | Diagrams: Mermaid in a specification, in the settings every diagram shares, and the check of §3.9 for them | 🚧 in progress ({pull}`3064`) |
+| 12 | Diagrams: Mermaid in a specification, in the settings every diagram shares, and the check of §3.9 for them | ✅ landed (2026-12-01, {pull}`3064`) |
 
 `candidate` and `not started` are different states, which is why
 §3.6 separates them. A `not started` row is wanted and unscheduled.
