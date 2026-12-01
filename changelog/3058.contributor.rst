@@ -1,0 +1,5 @@
+The nightly ``ci-linkcheck`` workflow now accepts 502, 503 and 504 answers,
+since `lychee <https://github.com/lycheeverse/lychee>`__ 0.24.2 never retries
+them, and a busy moment at ``github.com`` was failing the run. Its cache is
+now saved under a new key on each run, so a second run on the same day reuses
+what the first one checked. (:user:`claude`)
