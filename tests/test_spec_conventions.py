@@ -2202,16 +2202,18 @@ NOT_MARKDOWN = frozenset(
 #: A directive, from the info string of its fence: its name and its argument.
 DIRECTIVE = re.compile(r"\{(?P<name>[^}\s]+)\}(?:\s+(?P<argument>.*))?")
 
-#: A closed quoted YAML scalar, single or double, which may run across lines.
-QUOTED = re.compile(r"""'(?:[^']|'')*'|"(?:[^"\\]|\\.)*\"""", re.DOTALL)
+#: A closed quoted YAML scalar, single or double, which may run across lines: a
+#: single quote that another follows is an escaped quote, not the closing one.
+QUOTED = re.compile(r"""'(?:[^']|'')*'(?!')|"(?:[^"\\]|\\.)*\"""", re.DOTALL)
 
 #: A key of a directive's options from column 0, plain or quoted, then any
 #: spaces and a colon that a space or the end of the line follows: after a tab,
 #: MyST reads no key.
 KEY = re.compile(rf"""(?P<key>{QUOTED.pattern}|[^\s#'"].*?) *:(?: |$)""")
 
-#: A comment in a plain value: a ``#`` that opens it or follows a space.
-COMMENT = re.compile(r"(?:^|\s)#.*")
+#: A comment in a plain value: a ``#`` that opens it or follows a space, which
+#: stays in the value, so that a tab before the ``#`` is seen.
+COMMENT = re.compile(r"(?:^|(?<=\s))#.*")
 
 
 class Figure(NamedTuple):
@@ -2282,7 +2284,7 @@ def footnote_def(state: StateBlock, start: int, end: int, silent: bool) -> bool:
     return True
 
 
-#: The blocks that a MyST target or block break interrupts.
+#: The blocks that a MyST comment, block break or target interrupts.
 INTERRUPTED = ["paragraph", "reference", "blockquote", "list", "footnote_def"]
 
 #: CommonMark as MyST reads a directive's body: its tables, footnotes, ``%``
@@ -2306,10 +2308,9 @@ def option_values(block: str) -> dict[str, str]:
     key alone on its line takes its colon from the next line. A quoted key, and
     a quoted or ``|`` and ``>`` block value, are read as YAML, as MyST takes
     those scanners from PyYAML. A plain value is laxer in MyST than in YAML, so
-    it is read by hand: a colon or a leading backtick is text, and a ``#`` after
-    a space opens a comment, after which the value holds no more text. A tab
-    outside a comment makes it unreadable. A block that MyST cannot read has no
-    options.
+    it is read by hand: a colon or a leading backtick is text, a ``#`` after a
+    space opens a comment, and a comment after text ends the value. A tab outside
+    a comment makes it unreadable. A block that MyST cannot read has no options.
     """
 
     def entry(lines: list[str]) -> tuple[str, str] | None:
@@ -2739,6 +2740,8 @@ def test_shown_reads_a_nested_figure_and_skips_a_quoted_one():
         ("---\nalt: A demo # note\n  # more\n---", "A demo"),
         ("---\nalt:\n  # note\n  A demo.\n---", "A demo."),
         ("---\nalt: A demo\n  # note\n  seen whole.\n---", ""),
+        ("---\nalt: 'it''s a demo\nseen whole.'\n---", "it's a demo seen whole."),
+        ("---\nalt: A demo\t# note\n---", ""),
     ],
 )
 def test_shown_reads_options_as_myst_does(options, alt):

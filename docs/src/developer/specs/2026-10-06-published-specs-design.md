@@ -512,10 +512,11 @@ that block is a paragraph.
 
 Row 11 has it read the forms that item 7 of §8 names as well. A key may be quoted or have
 spaces before its colon, a quoted value may run on at column 0, and a key alone on its line
-may take its colon from the next. A block with a tab in a plain value or after a colon, or
-with text after a comment, has no options, since MyST rejects it. A body that opens with a
-table, a footnote, a `+++` break or a comment has no caption, and the `(name)=` targets that
-open it are skipped first, as docutils skips them.
+may take its colon from the next. MyST rejects a block where a plain value holds a tab, a
+tab follows a colon, or a value's text goes on after a comment that follows it, so the check
+reads no options there. A body that opens with a table, a footnote, a `+++` break or a
+comment has no caption, and the `(name)=` targets that open it are skipped first, as
+docutils skips them.
 
 The reviews of rows 8 and 9 each found more forms that the check read differently. Past the
 forms that items 6 and 7 of §8 name, a form that a review finds the check reading

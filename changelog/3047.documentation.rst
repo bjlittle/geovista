@@ -1,8 +1,9 @@
 The conventions test now reads more of the figures of the design specifications
 as MyST reads them. Alt text counts when its key is quoted or has a space before
 its colon, when its quoted value runs on at column 0, and when its key takes the
-colon from the next line. A tab in a plain value, or text after a comment, makes
-MyST reject the block, and the test now reads no alt text there either. A figure
-whose body opens with a table, a footnote, a ``+++`` break or a lone ``(name)=``
-target has no caption. This lands row 11 of docs spec §4.
+colon from the next line. MyST rejects a block where a plain value holds a tab,
+a tab follows a colon, or a value's text goes on after a comment that follows
+it, and the test now reads no alt text there either. A figure whose body opens
+with a table, a footnote, a ``+++`` break or a lone ``(name)=`` target has no
+caption. This lands row 11 of docs spec §4.
 (:user:`claude`)
