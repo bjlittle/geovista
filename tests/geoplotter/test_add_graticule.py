@@ -48,3 +48,27 @@ def test_graticule_actor_naming(name):
 
     assert {label[1] for label in meridians} == expected_meridians
     assert {label[1] for label in parallels} == expected_parallels
+
+
+def test_tier_default():
+    """Test the lines go to the lines tier, the labels to labels (decision 8).
+
+    Holds layers spec §2 decision 8.
+    """
+    plotter = GeoPlotter()
+    before = set(plotter.actors.values())
+    assert plotter.add_graticule(show_labels=True) is None
+    drawn = [actor for actor in plotter.actors.values() if actor not in before]
+    assert {plotter._tier_of(actor) for actor in drawn} == {"lines", "labels"}
+
+
+def test_tier_given():
+    """Test the lines go to the tier given, the labels stay in labels.
+
+    Holds layers spec §2 decision 8.
+    """
+    plotter = GeoPlotter()
+    before = set(plotter.actors.values())
+    plotter.add_graticule(show_labels=True, tier="data")
+    drawn = [actor for actor in plotter.actors.values() if actor not in before]
+    assert {plotter._tier_of(actor) for actor in drawn} == {"data", "labels"}

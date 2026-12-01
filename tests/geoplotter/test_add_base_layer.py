@@ -81,3 +81,15 @@ def test_at_the_scenes_globe(radius):
     assert Globe.from_mesh(drawn) == p.globe
     drawn = p.add_base_layer(zlevel=0).mapper.dataset
     np.testing.assert_allclose(distance(drawn, mean=False), radius, rtol=1e-6)
+
+
+def test_tier_default():
+    """Test the base layer goes to the base tier (layers spec §4.1)."""
+    plotter = GeoPlotter()
+    assert plotter._tier_of(plotter.add_base_layer()) == "base"
+
+
+def test_no_tier():
+    """Test the base layer takes no tier."""
+    with pytest.raises(TypeError, match=r"add_base_layer.*tier"):
+        _ = GeoPlotter().add_base_layer(tier="data")

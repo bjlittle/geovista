@@ -455,3 +455,50 @@ def test_heights_on_a_map_scene():
         drawn.points[:, 2], np.nan_to_num(drawn[GV_POINT_HEIGHT]), rtol=1e-12
     )
     assert np.any(drawn.points[:, 2])
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "lines", "expected"),
+    [
+        ({}, False, "data"),
+        ({}, True, "lines"),
+        ({"depth": 500}, False, "subsurface"),
+        ({"depth": -500}, False, "subsurface"),
+        ({"height": -500}, False, "subsurface"),
+        ({"height": [-5.0] * 8 + [5.0]}, False, "data"),
+        ({"height": [-5.0] * 8 + [float("nan")]}, False, "subsurface"),
+    ],
+)
+def test_tier_default(kwargs, lines, expected):
+    """Test the tier a mesh goes to by default (layers spec §4.1).
+
+    Holds layers spec §2 decision 3.
+    """
+    from geovista.geodesic import line  # noqa: PLC0415
+
+    mesh = line([-10, 10], [0, 0]) if lines else Transform.from_1d([0, 1, 2], [0, 1, 2])
+    plotter = GeoPlotter()
+    actor = plotter.add_mesh(mesh, **kwargs)
+    assert plotter._tier_of(actor) == expected
+
+
+def test_tier_alias():
+    """Test a tier named by an alias is reported by its own name.
+
+    Holds layers spec §2 decision 4.
+    """
+    plotter = GeoPlotter()
+    plotter.alias_tier("sea", "base")
+    actor = plotter.add_mesh(Transform.from_1d([0, 1, 2], [0, 1, 2]), tier="sea")
+    assert plotter._tier_of(actor) == "base"
+
+
+def test_tier_unknown():
+    """Test an unknown tier is refused, naming the tiers, before anything is drawn.
+
+    Holds layers spec §2 decision 4.
+    """
+    plotter = GeoPlotter()
+    with pytest.raises(ValueError, match="'subsurface', 'base', 'data'"):
+        _ = plotter.add_mesh(Transform.from_1d([0, 1, 2], [0, 1, 2]), tier="magma")
+    assert len(plotter.actors) == 0
