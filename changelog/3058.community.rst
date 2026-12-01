@@ -1,0 +1,2 @@
+The package now declares the ``Development Status :: 4 - Beta`` classifier in
+place of ``1 - Planning``, so PyPI lists ``geovista`` as beta. (:user:`claude`)
