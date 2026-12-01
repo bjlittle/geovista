@@ -2238,13 +2238,63 @@ def line_comment(state: StateBlock, start: int, end: int, silent: bool) -> bool:
     return True
 
 
-#: CommonMark as MyST reads a directive's body, knowing its ``%`` comments.
-MYST = MarkdownIt("commonmark")
+def block_break(state: StateBlock, start: int, end: int, silent: bool) -> bool:  # noqa: ARG001, FBT001
+    """Read a MyST block break, ``+++`` or more, as mdit-py-plugins does."""
+    if state.is_code_block(start):
+        return False
+    text = state.src[state.bMarks[start] + state.tShift[start] : state.eMarks[start]]
+    if not text.startswith("+") or re.match(r"[+ \t]*", text)[0].count("+") < 3:
+        return False
+    if not silent:
+        state.push("myst_block_break", "hr", 0).map = [start, start + 1]
+        state.line = start + 1
+    return True
+
+
+def target(state: StateBlock, start: int, end: int, silent: bool) -> bool:  # noqa: ARG001, FBT001
+    """Read a MyST target, ``(name)=``, as mdit-py-plugins does."""
+    if state.is_code_block(start):
+        return False
+    text = state.src[state.bMarks[start] + state.tShift[start] : state.eMarks[start]]
+    text = text.strip()
+    if not (text.startswith("(") and text.endswith(")=") and text[1:-2]):
+        return False
+    if not silent:
+        state.push("myst_target", "", 0).map = [start, start + 1]
+        state.line = start + 1
+    return True
+
+
+def footnote_def(state: StateBlock, start: int, end: int, silent: bool) -> bool:  # noqa: ARG001, FBT001
+    """Read the first line of a footnote, ``[^label]:``, as mdit-py-plugins does.
+
+    Only its opening is tested, as only the type of a body's first block
+    decides its caption.
+    """
+    if state.is_code_block(start):
+        return False
+    text = state.src[state.bMarks[start] + state.tShift[start] : state.eMarks[start]]
+    if re.match(r"\[\^[^ \]]+\]:", text) is None:
+        return False
+    if not silent:
+        state.push("footnote_reference_open", "", 1).map = [start, start + 1]
+        state.line = start + 1
+    return True
+
+
+#: The blocks that a MyST target or block break interrupts.
+INTERRUPTED = ["paragraph", "reference", "blockquote", "list", "footnote_def"]
+
+#: CommonMark as MyST reads a directive's body: its tables, footnotes, ``%``
+#: comments, ``+++`` breaks and ``(name)=`` targets.
+MYST = MarkdownIt("commonmark").enable("table")
 MYST.block.ruler.before(
-    "blockquote",
-    "myst_line_comment",
-    line_comment,
-    {"alt": ["paragraph", "reference", "blockquote", "list"]},
+    "blockquote", "myst_line_comment", line_comment, {"alt": INTERRUPTED}
+)
+MYST.block.ruler.before("hr", "myst_block_break", block_break, {"alt": INTERRUPTED})
+MYST.block.ruler.before("hr", "myst_target", target, {"alt": INTERRUPTED})
+MYST.block.ruler.before(
+    "reference", "footnote_def", footnote_def, {"alt": ["paragraph", "reference"]}
 )
 
 
@@ -2347,8 +2397,13 @@ def directive_options(body: str) -> tuple[dict[str, str], str]:
 
 
 def caption(content: str) -> str:
-    """Read a figure's caption as docutils does: its first block, if a paragraph."""
+    """Read a figure's caption as docutils does: its first block, if a paragraph.
+
+    A target is not a block of its own, so the targets opening a body are skipped.
+    """
     tokens = MYST.parse(content)
+    while tokens and tokens[0].type == "myst_target":
+        tokens = tokens[1:]
     return tokens[1].content if tokens and tokens[0].type == "paragraph_open" else ""
 
 
@@ -2703,6 +2758,20 @@ def test_shown_reads_options_as_myst_does(options, alt):
         ("%\n\nThe demo.", ""),
         ("The demo.\n   \nThe legend.", "The demo."),
         ("The demo.\n% a note\nThe legend.", "The demo."),
+        ("| a | b |\n|---|---|\n| 1 | 2 |", ""),
+        ("[^1]: A note.", ""),
+        ("[^1]: A note\n    more.", ""),
+        ("+++\n\nThe legend.", ""),
+        ("+++ a break\n\nThe legend.", ""),
+        ("++++\n\nThe legend.", ""),
+        ("(name)=", ""),
+        ("(name)=\n+++", ""),
+        ("(name)=\n% a note\nThe demo.", ""),
+        ("(name)=\nThe demo.", "The demo."),
+        ("(name)=\n\nThe demo.", "The demo."),
+        ("(a)=\n(b)=\nThe demo.", "The demo."),
+        ("The demo.\n+++", "The demo."),
+        ("The demo.\n(name)=", "The demo."),
     ],
 )
 def test_shown_reads_the_caption_as_myst_does(body, expected):
