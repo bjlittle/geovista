@@ -521,7 +521,8 @@ docutils skips them.
 The reviews of rows 8 and 9 each found more forms that the check read differently. Past the
 forms that items 6 and 7 of §8 name, a form that a review finds the check reading
 differently from MyST is raised for discussion rather than fixed on sight
-(workflow rule 5.3).
+(workflow rule 5.3). The final review of row 11 found three such forms, and item 8 of §8
+records why they were left.
 
 (docs-spec-4)=
 ## 4. Roadmap
@@ -730,6 +731,16 @@ that was taken from one that was dropped.
    Row 11 of §4 reads each of these forms as MyST does, measured against myst-parser 5.2.0.
    MyST rejects a block with a tab after a colon, so `KEY` changed as well as its comment,
    and a tab there now ends no key. §3.9 says where fixing further forms stops.
+8. **🚫 Abandoned** (2026-12-01, {pull}`3047` · 🔎 2026-12-01, {pull}`3047` · 🎫 {issue}`3051`) —
+   **The figures check reads three more forms differently from MyST.** The final review of
+   row 11 found them past the forms that items 6 and 7 name, measured against
+   myst-parser 5.2.0. A key alone on its line that holds a colon, taking its colon from the
+   next line, and a key whose colon follows a blank or comment line, read as no alt text
+   where MyST reads the value. A tab after a closing quote reads as alt text where MyST
+   rejects the block, as it did before row 11, and the strict build fails on it.
+   {user}`bjlittle` chose to leave all three at the stopping line of §3.9
+   (workflow rule 5.3): none appears in a specification, and one that ever bites is fixed
+   then.
 
 (docs-spec-9)=
 ## 9. References
