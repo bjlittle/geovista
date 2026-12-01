@@ -51,3 +51,36 @@ def test_a_number_is_not_a_globe():
     """Test a number given as the globe is refused."""
     with pytest.raises(TypeError, match=r"geovista\.Globe"):
         GeoPlotter(globe=2)
+
+
+#: The built-in tiers, bottom to top (layers spec §2 decision 3).
+TIERS = ("subsurface", "base", "data", "lines", "labels")
+
+
+def test_tiers_default():
+    """Test a scene has the built-in tiers, bottom to top, and no alias."""
+    plotter = GeoPlotter()
+    assert plotter.tiers == TIERS
+    assert dict(plotter.tier_aliases) == {}
+
+
+def test_tiers_given():
+    """Test a scene takes the whole order of its tiers at once."""
+    assert GeoPlotter(tiers=["base", "data"]).tiers == ("base", "data")
+
+
+@pytest.mark.parametrize(
+    ("tiers", "match"),
+    [(["data", "lines"], "must hold 'base'"), (["base", "data", "base"], "twice")],
+)
+def test_tiers_refused(tiers, match):
+    """Test an order without the base tier, or naming a tier twice, is refused."""
+    with pytest.raises(ValueError, match=match):
+        _ = GeoPlotter(tiers=tiers)
+
+
+def test_tier_aliases_read_only():
+    """Test the aliases a scene reports cannot be changed through it."""
+    plotter = GeoPlotter()
+    with pytest.raises(TypeError):
+        plotter.tier_aliases["sea"] = "base"  # type: ignore[index]

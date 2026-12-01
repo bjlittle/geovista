@@ -17,6 +17,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 from functools import lru_cache
+from types import MappingProxyType
 import typing
 from typing import TYPE_CHECKING, Any
 from warnings import warn
@@ -98,7 +99,7 @@ from .transform import (
 from .units import _Quantity
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Mapping
 
     import numpy as np
     from numpy.typing import ArrayLike
@@ -130,6 +131,9 @@ ADD_POINTS_STYLE: tuple[str, str] = ("points", "points_gaussian")
 
 BASE_ZLEVEL_SCALE: float = 1.0e-3
 """Proportional multiplier for z-axis levels/offsets of base-layer mesh."""
+
+# the built-in tiers, bottom to top (layers spec §2 decision 3)
+_TIERS: tuple[str, ...] = ("subsurface", "base", "data", "lines", "labels")
 
 COASTLINES_RTOL: float = 1.0e-8
 """Coastlines relative tolerance for longitudes close to 'wrap meridian'."""
@@ -353,6 +357,27 @@ else:
     _PlotterBase = object
 
 
+def _names(tiers: Iterable[str], /) -> str:
+    """Return the names of tiers, quoted and separated by commas.
+
+    Parameters
+    ----------
+    tiers : iterable of str
+        The tiers.
+
+    Returns
+    -------
+    str
+        The names.
+
+    Notes
+    -----
+    .. versionadded:: 0.6.0
+
+    """
+    return ", ".join(repr(tier) for tier in tiers)
+
+
 class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
     """Base class with common behaviour for a geospatial aware plotter.
 
@@ -371,6 +396,7 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
         globe: Globe | None = None,
         manifold: BBox | None = None,
         theme: Theme | str | None = None,
+        tiers: Iterable[str] | None = None,
         **kwargs: Any,
     ) -> None:
         """Create geospatial aware plotter.
@@ -391,8 +417,17 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
             the region enclosed by the `manifold` is rendered.
         theme : Theme or str, optional
             Plot specific theme.
+        tiers : iterable of str, optional
+            The tiers of the scene, bottom to top, which must hold ``"base"``.
+            Defaults to ``"subsurface"``, ``"base"``, ``"data"``, ``"lines"``
+            and ``"labels"``. See :attr:`tiers`.
         **kwargs : dict, optional
             See :class:`pyvista.Plotter` for further details.
+
+        Raises
+        ------
+        ValueError
+            If the `tiers` do not hold ``"base"``, or name a tier twice.
 
         Notes
         -----
@@ -440,6 +475,18 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
         # the globe of the scene, read through the "globe" property. It is resolved
         # once the plotter is whole, as pyvista cannot delete one only partly made
         self._globe = _resolve(globe)
+
+        # the order of the tiers, bottom to top, and each alias's tier, checked
+        # once the plotter is whole, for the same reason
+        order = list(_TIERS if tiers is None else tiers)
+        if "base" not in order:
+            emsg = f"The tiers of a scene must hold 'base', got {_names(order)}."
+            raise ValueError(emsg)
+        if len(set(order)) != len(order):
+            emsg = f"The tiers of a scene name a tier twice, got {_names(order)}."
+            raise ValueError(emsg)
+        self._tiers = order
+        self._aliases: dict[str, str] = {}
 
     @property
     def globe(self) -> Globe:
@@ -493,6 +540,137 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
             emsg = f"'manifold' must be a 'BBox' instance, got '{type(value)}'."
             raise TypeError(emsg)
         self._manifold = value
+
+    @property
+    def tiers(self) -> tuple[str, ...]:
+        """The tiers of the scene, bottom to top.
+
+        A tier settles which layer shows where two layers meet at one height.
+        Within a tier, layers keep the order they were added.
+
+        Returns
+        -------
+        tuple of str
+            The tiers, bottom to top, each by its own name.
+
+        Notes
+        -----
+        .. versionadded:: 0.6.0
+
+        """
+        return tuple(self._tiers)
+
+    @property
+    def tier_aliases(self) -> Mapping[str, str]:
+        """The aliases of the scene's tiers.
+
+        Returns
+        -------
+        Mapping
+            A read-only mapping of each alias to the tier it names.
+
+        Notes
+        -----
+        .. versionadded:: 0.6.0
+
+        """
+        return MappingProxyType(self._aliases)
+
+    def add_tier(
+        self, name: str, /, *, above: str | None = None, below: str | None = None
+    ) -> None:
+        """Insert a tier next to one that exists.
+
+        Parameters
+        ----------
+        name : str
+            The name of the new tier, which is neither a tier nor an alias.
+        above : str, optional
+            The tier, or an alias of it, that the new tier goes directly above.
+        below : str, optional
+            The tier, or an alias of it, that the new tier goes directly below.
+            Give `above` or `below`, not both.
+
+        Raises
+        ------
+        ValueError
+            If the `name` is taken, both or neither of `above` and `below` are
+            given, or the one given names no tier.
+
+        Notes
+        -----
+        .. versionadded:: 0.6.0
+
+        """
+        if name in self._tiers or name in self._aliases:
+            emsg = f"The tier name {name!r} is already a tier or an alias."
+            raise ValueError(emsg)
+        if (above is None) == (below is None):
+            emsg = "Give one of 'above' or 'below' to place a tier."
+            raise ValueError(emsg)
+        if above is not None:
+            index = self._tiers.index(self._tier(above)) + 1
+        else:
+            index = self._tiers.index(self._tier(typing.cast("str", below)))
+        self._tiers.insert(index, name)
+
+    def alias_tier(self, alias: str, tier: str, /) -> None:
+        """Give a tier a second name.
+
+        Parameters
+        ----------
+        alias : str
+            The second name, which is not the name of a tier.
+        tier : str
+            The tier, or an alias of it, that the `alias` names.
+
+        Raises
+        ------
+        ValueError
+            If the `alias` is the name of a tier, or the `tier` names none.
+
+        Notes
+        -----
+        .. versionadded:: 0.6.0
+
+        """
+        if alias in self._tiers:
+            emsg = f"The alias {alias!r} is a tier, which an alias may not rename."
+            raise ValueError(emsg)
+        self._aliases[alias] = self._tier(tier)
+
+    def _tier(self, name: str, /) -> str:
+        """Return the tier a name or an alias names.
+
+        Parameters
+        ----------
+        name : str
+            A tier, or an alias of one.
+
+        Returns
+        -------
+        str
+            The tier, by its own name.
+
+        Raises
+        ------
+        ValueError
+            If the `name` is neither a tier nor an alias.
+
+        Notes
+        -----
+        .. versionadded:: 0.6.0
+
+        """
+        if name in self._tiers:
+            return name
+        if name in self._aliases:
+            return self._aliases[name]
+        emsg = (
+            f"Unknown tier {name!r}, expected one of the tiers "
+            f"{_names(self._tiers)} or an alias of one."
+        )
+        raise ValueError(emsg)
 
     def _add_graticule_labels(
         self,
