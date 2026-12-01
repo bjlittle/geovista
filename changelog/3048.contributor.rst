@@ -1,0 +1,5 @@
+Added layers spec §2 decision 8 to the
+:doc:`layers of a scene specification </developer/specs/2026-11-12-layers-design>`.
+The graticule, meridians and parallels put their lines in the tier their ``tier=``
+names and their labels in ``"labels"``, and return ``None``, so ``above=`` and
+``below=`` cannot name them. (:user:`claude`)

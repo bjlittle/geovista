@@ -87,6 +87,15 @@ These were decided with {user}`bjlittle` while the design was written.
    in trame's serializer that vtk.js does not share. The bias is written back, upstream and
    in geovista's documentation build until upstream lands (§4.8). A clip that follows the
    camera needs code in the browser, and is §8 item 2.
+8. **🤝 Agreed** (2026-12-01, {user}`bjlittle`, {pull}`3048`) — **A method that draws lines
+   and their labels puts its lines in the tier it names, and returns nothing.** The graticule,
+   meridians and parallels each draw lines and labels. Their `tier=` places the lines, and the
+   labels stay in `"labels"`: they are drawn over the scene and take no bias, so a tier of
+   their own would change nothing until §8 item 1 settles how labels meet depth. These methods
+   return `None`, as they do today, so `above=` and `below=` cannot name them, though the
+   methods take both keywords themselves. Within a tier they keep the order they were added, and a tier from `add_tier`
+   places a layer beneath one already drawn. Returning their actors later would break no
+   caller.
 
 (layers-spec-3)=
 ## 3. What Was Measured
@@ -335,7 +344,9 @@ the methods it inherits from `pyvista`, such as `add_point_labels`, do not. A me
 draws several actors, as the graticule draws its lines and labels, puts them all in the
 tiers it names. Within a tier, layers keep the order they were added. `above=` or `below=`
 takes the actor a method returned, of the same tier, and places the layer next to it; an
-actor of another tier is refused, since `tier=` names the tier.
+actor of another tier is refused, since `tier=` names the tier. The graticule, meridians and
+parallels put their lines in the tier `tier=` names and their labels in `"labels"`, and
+return `None`, so no layer is placed next to them by `above=` or `below=` (§2 decision 8).
 
 `add_tier(name, above=..., below=...)` inserts a tier next to one that exists, and
 `GeoPlotter(tiers=[...])` gives the order at once, which must hold `"base"`.
@@ -597,3 +608,4 @@ Each row follows ledger spec §3.4.
 | §2 decision 5 | row 2 of §9 | ⏳ pending | |
 | §2 decision 6 | row 2 of §9 | ⏳ pending | |
 | §2 decision 7 | row 4 of §9 | ⏳ pending | |
+| §2 decision 8 | row 1 of §9 | ⏳ pending | |
