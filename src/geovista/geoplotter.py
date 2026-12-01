@@ -485,7 +485,8 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
         tiers : iterable of str, optional
             The tiers of the scene, bottom to top, which must hold ``"base"``.
             Defaults to ``"subsurface"``, ``"base"``, ``"data"``, ``"lines"``
-            and ``"labels"``. See :attr:`tiers`.
+            and ``"labels"``. See
+            :attr:`~geovista.geoplotter.GeoPlotterBase.tiers`.
         **kwargs : dict, optional
             See :class:`pyvista.Plotter` for further details.
 
