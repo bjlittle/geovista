@@ -1,0 +1,5 @@
+The ``README.md`` now shows badges for strict ``mypy`` type checking,
+`SPEC 1 <https://scientific-python.org/specs/spec-0001/>`__ lazy loading, the
+``ci-floors`` workflow that tests the oldest supported dependencies, and CodeQL
+security scanning. The package also declares the ``Typing :: Typed``
+classifier, so PyPI lists ``geovista`` as typed. (:user:`claude`)
