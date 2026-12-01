@@ -18,6 +18,7 @@ classifiers = [
   "Topic :: Scientific/Engineering :: Atmospheric Science",
   "Topic :: Scientific/Engineering :: Oceanography",
   "Topic :: Scientific/Engineering :: Visualization",
+  "Typing :: Typed",
 ]
 description = "Cartographic rendering and mesh analytics powered by PyVista"
 dynamic = ["dependencies", "optional-dependencies", "readme", "version"]
