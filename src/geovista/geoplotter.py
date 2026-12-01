@@ -545,12 +545,15 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
         # the order of the tiers, bottom to top, and each alias's tier, checked
         # once the plotter is whole, for the same reason
         order = list(_TIERS if tiers is None else tiers)
+        refusal: str | None = None
         if "base" not in order:
-            emsg = f"The tiers of a scene must hold 'base', got {_names(order)}."
-            raise ValueError(emsg)
-        if len(set(order)) != len(order):
-            emsg = f"The tiers of a scene name a tier twice, got {_names(order)}."
-            raise ValueError(emsg)
+            refusal = f"The tiers of a scene must hold 'base', got {_names(order)}."
+        elif len(set(order)) != len(order):
+            refusal = f"The tiers of a scene name a tier twice, got {_names(order)}."
+        if refusal is not None:
+            # the plotter is whole, so it is closed rather than left behind
+            self.close()
+            raise ValueError(refusal)
         self._tiers = order
         self._aliases: dict[str, str] = {}
         # the layers of each tier, in order, each the actors one call drew there,
@@ -815,13 +818,15 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
         if self._open is not None:
             return None
 
-        if tier is None and default not in self._tiers and default not in self._aliases:
-            emsg = (
-                f"The scene has no tier {default!r}, the default of this layer, "
-                f"among its tiers {_names(self._tiers)}. Give a 'tier', or map "
-                f"{default!r} onto a tier with 'alias_tier'."
-            )
-            raise ValueError(emsg)
+        defaults = ([default] if tier is None else []) + (["labels"] if labels else [])
+        for name in defaults:
+            if name not in self._tiers and name not in self._aliases:
+                emsg = (
+                    f"The scene has no tier {name!r}, the default of this layer, "
+                    f"among its tiers {_names(self._tiers)}. Give a 'tier', or map "
+                    f"{name!r} onto a tier with 'alias_tier'."
+                )
+                raise ValueError(emsg)
 
         call = _Call(
             tier=self._tier(default if tier is None else tier),
@@ -836,7 +841,10 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
         if anchor is not None:
             other = self._tier_of(anchor)
             if other is None:
-                emsg = f"The actor {anchor!r} is not a layer of the scene."
+                emsg = (
+                    f"The actor {anchor!r} is not a layer of the scene, drawn in "
+                    "one of its tiers."
+                )
                 raise ValueError(emsg)
             if other != call.tier:
                 emsg = (
@@ -1161,7 +1169,8 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
         """Generate a cubed-sphere base layer mesh and add to the plotter scene.
 
         Optionally, a `mesh` may be provided (e.g. if one is available that
-        better fits the geometry of the surface mesh).
+        better fits the geometry of the surface mesh). The layer goes to the
+        ``"base"`` tier, see :attr:`~geovista.geoplotter.GeoPlotterBase.tiers`.
 
         Parameters
         ----------
@@ -1190,7 +1199,8 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
             The absolute tolerance for longitudes close to the 'wrap meridian' -
             see :func:`geovista.common.wrap` for more.
         **kwargs : dict, optional
-            See :meth:`pyvista.Plotter.add_mesh`.
+            See :meth:`add_mesh`, whose `above` and `below` place the layer next
+            to another of the ``"base"`` tier. A `tier` is refused.
 
         Returns
         -------
@@ -1198,11 +1208,20 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
             The rendered actor added to the plotter scene, or ``None`` when the
             mesh is empty and nothing is added.
 
+        Raises
+        ------
+        TypeError
+            If a `tier` is given, since the base layer's is ``"base"``.
+
         Notes
         -----
         .. versionadded:: 0.1.0
 
         """
+        if "tier" in kwargs:
+            emsg = "add_base_layer() takes no 'tier': the base layer's is 'base'."
+            raise TypeError(emsg)
+
         if resolution is None:
             resolution = REGULAR_RESOLUTION if planar(self.crs) else LFRIC_RESOLUTION
         else:

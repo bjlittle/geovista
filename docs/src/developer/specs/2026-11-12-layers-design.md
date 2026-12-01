@@ -571,6 +571,11 @@ Each carries the status grammar of docs spec §3.6.
    `slice_lines`, which cuts the seam: at exactly the render radius, one vertex on the
    antimeridian matches two segment end-points. A lift of 1, or −1, slices. Row 9 draws the
    coastlines at sea level on a map once this is fixed.
+8. **❓ Open** (🔎 2026-12-01, {pull}`3050` · 🎯 row 2 of §9 · 🎫 {issue}`3054`) — **A bound on
+   the bias.** A layer's bias is its rank times 256 units, with no bound (§4.1). Past about
+   100 layers the top ranks clamp to one depth and draw order decides again: on a map, 200
+   data layers added after the coastlines hide most of them, 945 pixels of 6,898. Row 2
+   brings the bias to the globe, and bounds it, measured first.
 
 (layers-spec-9)=
 ## 9. Roadmap

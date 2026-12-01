@@ -90,3 +90,13 @@ def test_tier_aliases_read_only():
     plotter = GeoPlotter()
     with pytest.raises(TypeError):
         plotter.tier_aliases["sea"] = "base"  # type: ignore[index]
+
+
+def test_tiers_refused_leaves_no_plotter():
+    """Test a plotter refused its tiers is closed, not left behind."""
+    from pyvista.plotting.plotter import _ALL_PLOTTERS  # noqa: PLC0415
+
+    count = len(_ALL_PLOTTERS)
+    with pytest.raises(ValueError, match="must hold 'base'"):
+        _ = GeoPlotter(tiers=["data"])
+    assert len(_ALL_PLOTTERS) == count

@@ -91,5 +91,5 @@ def test_tier_default():
 
 def test_no_tier():
     """Test the base layer takes no tier."""
-    with pytest.raises(TypeError, match="tier"):
+    with pytest.raises(TypeError, match=r"add_base_layer.*tier"):
         _ = GeoPlotter().add_base_layer(tier="data")

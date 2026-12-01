@@ -203,3 +203,18 @@ def test_layers_in_a_subplot():
     first = plotter.add_mesh(_cells())
     over = plotter.add_mesh(_cells(), above=first)
     assert (_rank(plotter, first), _rank(plotter, over)) == (1, 2)
+
+
+def test_a_missing_labels_tier_is_refused():
+    """Test a graticule's labels with no tier to go to are refused, with the hint."""
+    plotter = GeoPlotter(tiers=["base", "lines"])
+    with pytest.raises(ValueError, match="alias_tier"):
+        plotter.add_graticule(show_labels=True)
+
+
+def test_an_untiered_actor_is_refused():
+    """Test an actor drawn by an inherited method is refused as an anchor."""
+    plotter = GeoPlotter()
+    text = plotter.add_text("title")
+    with pytest.raises(ValueError, match="drawn in one of its tiers"):
+        _ = plotter.add_mesh(_cells(), above=text)
