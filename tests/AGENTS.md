@@ -87,6 +87,9 @@ fails in a full run. Restore it in a fixture: `copy.deepcopy` round-trips.
 image"` segfaults without a renderer (#2596). Drawing is `show`, `screenshot`, `render`,
 `plot` or `export_*`; `example` implies `image`. `tests/test_image_marker.py` gates it.
 
+⚠️ **A screenshot after changing a scene returns the last image drawn**: call `render()` first, and
+`reset_camera_clipping_range()` after moving the camera, or a pixel count measures nothing (#3050).
+
 ⚠️ **Baselines live in a second repo.** `bjlittle/geovista-data` holds the PNGs
 under `assets/`; `src/geovista/cache/registry.txt` lists `<path> <sha256>` and
 `DATA_VERSION` (`src/geovista/cache/__init__.py`) names the **git tag** to fetch
