@@ -2253,7 +2253,7 @@ def block_break(state: StateBlock, start: int, end: int, silent: bool) -> bool: 
     return True
 
 
-def target(state: StateBlock, start: int, end: int, silent: bool) -> bool:  # noqa: ARG001, FBT001
+def myst_target(state: StateBlock, start: int, end: int, silent: bool) -> bool:  # noqa: ARG001, FBT001
     """Read a MyST target, ``(name)=``, as mdit-py-plugins does."""
     if state.is_code_block(start):
         return False
@@ -2294,7 +2294,7 @@ MYST.block.ruler.before(
     "blockquote", "myst_line_comment", line_comment, {"alt": INTERRUPTED}
 )
 MYST.block.ruler.before("hr", "myst_block_break", block_break, {"alt": INTERRUPTED})
-MYST.block.ruler.before("hr", "myst_target", target, {"alt": INTERRUPTED})
+MYST.block.ruler.before("hr", "myst_target", myst_target, {"alt": INTERRUPTED})
 MYST.block.ruler.before(
     "reference", "footnote_def", footnote_def, {"alt": ["paragraph", "reference"]}
 )
@@ -2778,7 +2778,7 @@ def test_shown_reads_options_as_myst_does(options, alt):
     ],
 )
 def test_shown_reads_the_caption_as_myst_does(body, expected):
-    """A caption is the first block of the body, and only if it is a paragraph."""
+    """A caption is the first block of the body after any targets, if a paragraph."""
     (item,) = shown(f"```{{figure}} figures/x/a.png\n:alt: A demo.\n\n{body}\n```\n")
 
     assert item.caption == expected
