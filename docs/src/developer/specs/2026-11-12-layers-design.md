@@ -87,7 +87,7 @@ These were decided with {user}`bjlittle` while the design was written.
    in trame's serializer that vtk.js does not share. The bias is written back, upstream and
    in geovista's documentation build until upstream lands (§4.8). A clip that follows the
    camera needs code in the browser, and is §8 item 2.
-8. **🤝 Agreed** (2026-12-01, {user}`bjlittle`, {pull}`PRNUM`) — **A method that draws lines
+8. **🤝 Agreed** (2026-12-01, {user}`bjlittle`, {pull}`3048`) — **A method that draws lines
    and their labels puts its lines in the tier it names, and returns nothing.** The graticule,
    meridians and parallels each draw lines and labels. Their `tier=` places the lines, and the
    labels stay in `"labels"`: they are drawn over the scene and take no bias, so a tier of
