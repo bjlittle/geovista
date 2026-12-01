@@ -285,6 +285,22 @@ the same globe, and the same points, bit for bit.
    all lie at one radius `r`, to within a relative spread of 10⁻⁶, `Globe(render_radius=r)`;
 3. otherwise `None`: the mesh's globe cannot be read.
 
+```{mermaid}
+:alt: A flowchart of Globe.from_mesh. A mesh that records the four fields gives the globe it records. Otherwise a gvRadius of r gives a globe of render radius r. Otherwise a mesh that is projected or has heights gives None, and one whose points all lie at one radius r, within a relative spread of one in a million, gives a globe of render radius r. Any other mesh gives None.
+:caption: How `Globe.from_mesh` reads a mesh's globe, in order.
+
+flowchart TD
+    start(["Globe.from_mesh(mesh)"]) --> fields{"records the<br/>four fields?"}
+    fields -- yes --> recorded["the globe it records"]
+    fields -- no --> radius{"has a<br/>gvRadius r?"}
+    radius -- yes --> r1["Globe(render_radius=r)"]
+    radius -- no --> flat{"projected, or<br/>has heights?"}
+    flat -- no --> sphere{"every point at<br/>one radius r?"}
+    flat -- yes --> none["None<br/>its globe can't be read"]
+    sphere -- "yes, within 10⁻⁶" --> r2["Globe(render_radius=r)"]
+    sphere -- no --> none
+```
+
 A mesh with heights is never read under item 2, since its points lie at their heights
 rather than at one render radius (heights spec §4.3).
 
