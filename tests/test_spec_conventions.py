@@ -2202,8 +2202,13 @@ NOT_MARKDOWN = frozenset(
 #: A directive, from the info string of its fence: its name and its argument.
 DIRECTIVE = re.compile(r"\{(?P<name>[^}\s]+)\}(?:\s+(?P<argument>.*))?")
 
-#: A key of a directive's options, from column 0 to a colon and a space.
-KEY = re.compile(r"(?P<key>[^\s#].*?):(?:[ \t]|$)")
+#: A closed quoted YAML scalar, single or double, which may run across lines.
+QUOTED = re.compile(r"""'(?:[^']|'')*'|"(?:[^"\\]|\\.)*\"""", re.DOTALL)
+
+#: A key of a directive's options from column 0, plain or quoted, then any
+#: spaces and a colon that a space or the end of the line follows: after a tab,
+#: MyST reads no key.
+KEY = re.compile(rf"""(?P<key>{QUOTED.pattern}|[^\s#'"].*?) *:(?: |$)""")
 
 #: A comment in a plain value: a ``#`` that opens it or follows a space.
 COMMENT = re.compile(r"(?:^|\s)#.*")
@@ -2246,37 +2251,70 @@ MYST.block.ruler.before(
 def option_values(block: str) -> dict[str, str]:
     """Read a directive's options as MyST does, each value as text.
 
-    A key opens at column 0, and the lines indented beneath it are its value. A
-    quoted or ``|`` and ``>`` block value is read as YAML, as MyST takes those
-    scanners from PyYAML. A plain value is laxer in MyST than in YAML, so it is
-    read by hand: a colon or a leading backtick is text, and a ``#`` after a
-    space opens a comment. A block that MyST cannot read has no options.
+    A key opens at column 0, plain or quoted, and the lines indented beneath it
+    are its value, as is every line of a quoted value until its quote closes. A
+    key alone on its line takes its colon from the next line. A quoted key, and
+    a quoted or ``|`` and ``>`` block value, are read as YAML, as MyST takes
+    those scanners from PyYAML. A plain value is laxer in MyST than in YAML, so
+    it is read by hand: a colon or a leading backtick is text, and a ``#`` after
+    a space opens a comment, after which the value holds no more text. A tab
+    outside a comment makes it unreadable. A block that MyST cannot read has no
+    options.
     """
+
+    def entry(lines: list[str]) -> tuple[str, str] | None:
+        match = KEY.match(lines[0])
+        if match is None:
+            return None
+        return match["key"], "\n".join([lines[0][match.end() :], *lines[1:]])
+
+    def quoting(lines: list[str]) -> bool:
+        value = split[1].lstrip() if (split := entry(lines)) else ""
+        return value[:1] in ("'", '"') and QUOTED.match(value) is None
+
     entries: list[list[str]] = []
     for line in block.split("\n"):
-        if line[:1] not in ("", " ", "#"):
+        if entries and quoting(entries[-1]):
+            entries[-1].append(line)
+        elif (
+            entries
+            and len(entries[-1]) == 1
+            and ":" not in entries[-1][0]
+            and re.match(r" *:(?: |$)", line)
+        ):
+            entries[-1][0] += line.lstrip(" ")
+        elif line[:1] not in ("", " ", "#"):
             entries.append([line])
         elif entries:
             entries[-1].append(line)
         elif line.strip() and not line.lstrip().startswith("#"):
             return {}
     found = {}
-    for first, *rest in entries:
-        if (match := KEY.match(first)) is None:
+    for lines in entries:
+        if (split := entry(lines)) is None:
             return {}
-        value = "\n".join([first[match.end() :], *rest]).strip()
-        if value[:1] in ("'", '"', "|", ">"):
-            try:
+        key, raw = split
+        value = raw.strip()
+        try:
+            if key[0] in ("'", '"'):
+                key = yaml.load(key, Loader=yaml.BaseLoader)
+            if value[:1] in ("'", '"', "|", ">"):
                 loaded = yaml.load(f"value: {value}", Loader=yaml.BaseLoader)
-            except yaml.YAMLError:
+                found[key] = loaded["value"]
+                continue
+        except yaml.YAMLError:
+            return {}
+        text: list[str] = []
+        commented = False
+        for line in raw.split("\n"):
+            bare = COMMENT.sub("", line)
+            if "\t" in bare or (commented and bare.strip()):
                 return {}
-            found[match["key"]] = loaded["value"]
-        else:
-            lines = "\n".join(
-                COMMENT.sub("", line).strip() for line in value.split("\n")
-            )
-            # a line break folds to a space, and each blank line to a line break
-            found[match["key"]] = re.sub(r"\n(\n*)", lambda m: m[1] or " ", lines)
+            text.append(bare.strip())
+            commented = commented or (bare != line and any(text))
+        # a line break folds to a space, and each blank line to a line break
+        folded = re.sub(r"\n(\n*)", lambda m: m[1] or " ", "\n".join(text))
+        found[key] = folded.strip()
     return found
 
 
@@ -2624,10 +2662,32 @@ def test_shown_reads_a_nested_figure_and_skips_a_quoted_one():
         ("---\nalt: 'unclosed\n---", ""),
         (":  A demo.\n:alt: A demo.", ""),
         ("---\n- A demo.\nalt: A demo.\n---", ""),
+        (":alt : A demo.", "A demo."),
+        ("---\nalt : A demo.\n---", "A demo."),
+        ('---\n"alt": A demo.\n---', "A demo."),
+        ("---\n'alt' : A demo.\n---", "A demo."),
+        ('---\n"a: b": x\nalt: A demo.\n---', "A demo."),
+        ("---\nalt: 'A demo\nseen whole.'\n---", "A demo seen whole."),
+        ('---\nalt: "A demo\nseen whole."\n---', "A demo seen whole."),
+        (":alt: 'A demo\n:seen whole.'", "A demo seen whole."),
+        (":alt: A demo\n:seen whole.", ""),
+        ("---\nalt\n: A demo.\n---", "A demo."),
+        ("---\nalt\n  : A demo.\n---", "A demo."),
+        ("---\nalt: A\tdemo.\n---", ""),
+        ("---\nalt: A demo.\t\n---", ""),
+        (":alt:\tA demo.", ""),
+        ("---\nalt:\t'A demo.'\n---", ""),
+        ("---\nalt: 'A\tdemo.'\n---", "A\tdemo."),
+        ("---\nalt: A demo # a\tnote\n---", "A demo"),
+        ("---\nalt: A demo # note\n  seen whole.\n---", ""),
+        ("---\nalt: A demo # note\n\n  seen whole.\n---", ""),
+        ("---\nalt: A demo # note\n  # more\n---", "A demo"),
+        ("---\nalt:\n  # note\n  A demo.\n---", "A demo."),
+        ("---\nalt: A demo\n  # note\n  seen whole.\n---", ""),
     ],
 )
 def test_shown_reads_options_as_myst_does(options, alt):
-    """A figure's alt text is what myst-parser 5.1.0 reads from each form."""
+    """A figure's alt text is what myst-parser 5.2.0 reads from each form."""
     (item,) = shown(f"```{{figure}} figures/x/a.png\n{options}\n\nThe demo.\n```\n")
 
     assert item.alt == alt
