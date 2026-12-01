@@ -20,3 +20,6 @@ https://www.fvcom.org
 
 # Intermittent timeouts and 504s (#3019)
 https://www.usgs.gov/programs/earthquake-hazards
+
+# Intermittent timeouts and connection errors (#3061)
+https://www.kitware.com/
