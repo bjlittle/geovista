@@ -233,3 +233,22 @@ def test_a_closed_scene_holds_no_actor():
     plotter.close()
     gc.collect()
     assert actor() is None
+
+
+def test_auxiliary_actors_join_their_call():
+    """Test the vertices pyvista draws for a mesh join its layer, in its tier."""
+    plotter = GeoPlotter(tiers=["base", "custom"])
+    plotter.add_mesh(_cells(), tier="custom", show_vertices=True)
+    plotter = GeoPlotter()
+    plotter.add_mesh(_cells(), tier="lines", show_vertices=True)
+    actors = list(plotter.actors.values())
+    assert len(actors) == 2
+    assert {plotter._tier_of(actor) for actor in actors} == {"lines"}
+    assert len({_rank(plotter, actor) for actor in actors}) == 1
+
+
+def test_the_graticule_needs_no_labels_tier_when_labels_are_off(mocker):
+    """Test a graticule whose labels default to off needs no labels tier."""
+    mocker.patch("geovista.geoplotter.gvc.GEOVISTA_IMAGE_TESTING", new=True)
+    plotter = GeoPlotter(tiers=["base", "lines"])
+    assert plotter.add_graticule() is None

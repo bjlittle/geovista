@@ -856,7 +856,9 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
 
         return call
 
-    def _end(self, call: _Call | None, actor: Any = None, /) -> None:
+    def _end(
+        self, call: _Call | None, actor: Any = None, /, *, render: bool = False
+    ) -> None:
         """Place the layers a call drew, or add an actor to the call open.
 
         Parameters
@@ -865,6 +867,8 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
             The call, or ``None`` for one nested in the call open.
         actor : Any, optional
             An actor the call drew, if any.
+        render : bool, default=False
+            Whether to render the scene once the call's actor has its rank.
 
         Notes
         -----
@@ -888,6 +892,9 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
                     if any(item is call.anchor for item in layer):
                         index = i + 1 if call.after else i
             layers.insert(index, actors)
+
+        if render and actor is not None:
+            self.render()
 
     @contextmanager
     def _drawing(
@@ -932,6 +939,8 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
         finally:
             self._open = None
         self._end(call)
+        # once its layers have their ranks
+        self.render()
 
     def _prune(self) -> None:
         """Drop from each layer the actors no renderer of the scene holds.
@@ -1140,6 +1149,8 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
             # opinionated over-ride to disable label visibility filter
             point_labels_args["always_visible"] = False
 
+            # rendered with the call they are drawn in, once ranked
+            point_labels_args["render"] = False
             actor = self.add_point_labels(xyz, labels, name=name, **point_labels_args)
             if self._open is not None and self._open.labels is not None:
                 self._open.layers.setdefault(self._open.labels, []).append(actor)
@@ -1462,7 +1473,10 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
         else:
             num_samples = n_samples
 
-        with self._drawing(tier, above, below, labels=show_labels is not False):
+        if show_labels is None:
+            show_labels = False if gvc.GEOVISTA_IMAGE_TESTING else GRATICULE_SHOW_LABELS
+
+        with self._drawing(tier, above, below, labels=show_labels):
             self.add_meridians(
                 start=lon_start,
                 stop=lon_stop,
@@ -1749,6 +1763,8 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
         if self._manifold:
             mesh = self._manifold(mesh)
 
+        render = kwargs.pop("render", True)
+
         # explicitly don't add an empty mesh, regardless of
         # theme allow_empty_mesh option
         if hasattr(mesh, "is_empty") and mesh.is_empty:
@@ -1759,10 +1775,44 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
                     info.name, preference=info.association.name.lower()
                 )
 
-            result = super().add_mesh(mesh, **kwargs)
+            result = self._draw(call, mesh, **kwargs)
 
-        self._end(call, result)
+        self._end(call, result, render=render)
 
+        return result
+
+    def _draw(self, call: _Call | None, mesh: Any, /, **kwargs: Any) -> pv.Actor | None:
+        """Draw a mesh through :mod:`pyvista`, with its call open, and no render.
+
+        The actors :mod:`pyvista` adds for the mesh, such as its vertices, join the
+        call's layer, and the scene is rendered only once the layer has its rank.
+
+        Parameters
+        ----------
+        call : _Call, optional
+            The call drawing the mesh, or ``None`` for one nested in the call open.
+        mesh : Any
+            The mesh, ready to draw.
+        **kwargs : dict, optional
+            See :meth:`pyvista.Plotter.add_mesh`.
+
+        Returns
+        -------
+        Actor or None
+            The actor drawn.
+
+        Notes
+        -----
+        .. versionadded:: 0.6.0
+
+        """
+        if call is not None:
+            self._open = call
+        try:
+            result: pv.Actor | None = super().add_mesh(mesh, render=False, **kwargs)
+        finally:
+            if call is not None:
+                self._open = None
         return result
 
     def _with_heights(

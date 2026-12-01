@@ -105,3 +105,20 @@ def test_bleed_without_the_bias(elevation):
     """Test the scene of test_no_bleed bleeds with no rank between its layers."""
     bleed, _ = _bleed(elevation, ranks={"base": 0, "data": 0})
     assert bleed > 0
+
+
+def test_a_layer_added_after_show_renders_in_order():
+    """Test a layer added after the first show is drawn in its place at once.
+
+    Adding a mesh renders the scene, which must happen after the layer is ranked.
+    """
+    grid = Transform.from_1d(np.arange(-30, 31, 5), np.arange(-20, 21, 5))
+    plotter = GeoPlotter(crs="+proj=eqc", off_screen=True, window_size=(500, 400))
+    plotter.disable_anti_aliasing()
+    plotter.add_mesh(grid, color="blue", lighting=False)
+    plotter.view_xy()
+    plotter.show(auto_close=False, interactive=False)
+    plotter.add_mesh(grid, color="red", lighting=False)
+    immediate = plotter.screenshot(return_img=True)
+    plotter.close()
+    assert np.sum(_red(immediate)) > 10_000
