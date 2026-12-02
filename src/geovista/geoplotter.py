@@ -585,7 +585,7 @@ class GeoPlotterBase(_PlotterBase):  # numpydoc ignore=PR01
                 vtkMapper.SetResolveCoincidentTopology(modes.pop())
 
         # a plotter without a render window, as a stand-in for testing, has none
-        if (window := getattr(self, "ren_win", None)) is not None:
+        if (window := getattr(self, "render_window", None)) is not None:
             window.AddObserver("StartEvent", start)
             window.AddObserver("EndEvent", end)
 
