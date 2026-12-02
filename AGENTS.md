@@ -150,6 +150,8 @@ Every Python file must begin with this header, and include `from __future__ impo
 - **CRS coordinates**: PROJ gives and takes geographic axes declared in radians in degrees. Reuse `geovista.transform._angles` for effective angular units, rather than the declared unit factor (#2841). `np.vstack` discards masks even when it returns a `MaskedArray`; fill missing mesh positions with NaN before arithmetic (#2844).
 - **On/off environment variables** are read with `geovista.config._env_flag`, on only for `true` in any case, as `pyvista` reads `PYVISTA_OFF_SCREEN` (#3042).
 - **VTK's coincident-topology mode is process-wide** (`vtkMapper.SetResolveCoincidentTopology*`): set globally it moved five globe baselines, so `GeoPlotter` switches it on for a map's render alone, from render-window observers (#3063).
+- **Use `pyvista`'s current names, not deprecated ones**: `pyvista` runs this suite against its `main` on every
+  pull request, and a deprecated name such as `ren_win` (now `render_window`, pyvista#9380) fails it (#3067).
 - **Release every actor a plotter holds in `close()`**: `pyvista` keeps no Python actor of its own, so one
   held past `close()` is freed by the garbage collector, running `trame`'s export observers mid-collection;
   the gallery's workers segfaulted (#3063). Only an `html-gallery` build runs that path.

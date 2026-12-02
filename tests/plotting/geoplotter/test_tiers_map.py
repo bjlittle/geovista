@@ -33,8 +33,8 @@ def _seen(plotter: GeoPlotter) -> list[int]:
         seen.append(vtkMapper.GetResolveCoincidentTopology())
 
     # after the plotter's own start observer, and before its own end observer
-    plotter.ren_win.AddObserver("StartEvent", record, -1.0)
-    plotter.ren_win.AddObserver("EndEvent", record, 1.0)
+    plotter.render_window.AddObserver("StartEvent", record, -1.0)
+    plotter.render_window.AddObserver("EndEvent", record, 1.0)
     return seen
 
 

@@ -1,0 +1,3 @@
+``GeoPlotterBase`` now reads ``render_window``, since ``pyvista`` ``main``
+deprecates ``ren_win``, so geovista's integration tests pass against
+``pyvista`` ``main`` again. (:user:`claude`)
