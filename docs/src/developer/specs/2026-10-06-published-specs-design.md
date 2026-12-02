@@ -308,7 +308,9 @@ The suite asserts:
     row lands.
 11. **Figures.** Every figure a specification shows is named relative to it, sits in its own
     folder `figures/<stem>/`, exists, and has alt text and a caption, read as MyST reads them
-    in the forms that items 6 and 7 of §8 name. Every file in that folder, at any depth, is shown by
+    in the forms that items 6 and 7 of §8 name. Every diagram it draws with the `mermaid`
+    directive has alt text and a caption, and no `:config:` of its own. Every file in that
+    folder, at any depth, is shown by
     a figure, is a PNG by its name and its signature, and is no larger than 150,000 bytes.
     `figures/` holds nothing but one folder per specification, so the folder of a renamed
     specification is caught. §3.9 sets out why.
@@ -500,6 +502,18 @@ Figures live in the repository, so they are kept small: a render in flat, unlit 
 few kilobytes, and one that is lit or textured is drawn only where the shading is the point.
 No figure is larger than 150 KB, read as 150,000 bytes.
 
+A diagram that shows how something works, such as the states an item passes through or the
+order in which a value is looked for, is drawn with Mermaid rather than kept as a file. It is
+written in the specification with MyST's `mermaid` directive, with `:alt:` text and a
+`:caption:` as a figure has, and the reader's browser draws it, as it draws the diagram under
+each roadmap. It takes the settings that `mermaid_config` in `docs/src/conf.py` gives every
+diagram, and none of its own: Mermaid's light theme on a white ground, in the dark theme too,
+at its own size and in 12-pixel type, so that it matches the roadmap diagram beside it. The
+prose stays the authority and the diagram restates it, so a diagram draws what rarely
+changes, and a review reads the two together. A scene is still shown with a render
+(workflow rule 3.5). Row 12 of §4 adds diagrams to the check: each has alt text and a
+caption, and no `:config:`.
+
 Row 8 of §4 adds the check, item 11 of §3.5. Each figure a specification shows is named
 relative to it, as `figures/<stem>/<file>.png`, exists, and has `:alt:` text and a caption.
 Each file in its folder, at any depth, is shown by it, is a PNG by its name and its signature, and is
@@ -546,6 +560,8 @@ records why they were left.
 | 9 | Figures read as MyST reads them, for the forms of item 6 of §8 | ✅ landed (2026-11-30, {pull}`3020`) |
 | 10 | The specifications index for a large collection: the settled specifications apart from those still moving, or a page for each family | 💡 candidate: the collection reaches 25 specifications |
 | 11 | Figures read as MyST reads them, for the forms of item 7 of §8 · 🔗 after row 9 | ✅ landed (2026-12-01, {pull}`3047`) |
+| 12 | Diagrams: Mermaid in a specification, in the settings every diagram shares, and the check of §3.9 for them | ✅ landed (2026-12-01, {pull}`3064`) |
+| 13 | Diagrams' front matter: a gate on the built HTML for a diagram that opens with its own | 📋 not started |
 
 `candidate` and `not started` are different states, which is why
 §3.6 separates them. A `not started` row is wanted and unscheduled.
@@ -741,6 +757,13 @@ that was taken from one that was dropped.
    {user}`bjlittle` chose to leave all three at the stopping line of §3.9
    (workflow rule 5.3): none appears in a specification, and one that ever bites is fixed
    then.
+9. **❓ Open** (🔎 2026-12-01, {pull}`3064` · 🎯 row 13 of §4 · 🎫 {issue}`3065`) —
+   **A diagram that opens with front matter of its own.** sphinxcontrib-mermaid writes the
+   settings of `mermaid_config` as front matter before a diagram without a `:config:`, and
+   Mermaid reads only the first, so a diagram whose body opens with its own draws nothing
+   while the build passes. Only an `.rst` page can hold one, as MyST reads such a body as
+   the directive's options and the check of §3.9 refuses a `:config:`. Row 12 left it to a
+   gate on the built HTML.
 
 (docs-spec-9)=
 ## 9. References

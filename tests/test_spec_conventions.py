@@ -2408,15 +2408,14 @@ def caption(content: str) -> str:
     return tokens[1].content if tokens and tokens[0].type == "paragraph_open" else ""
 
 
-def shown(text: str, offset: int = 0) -> list[Figure]:
-    """Read every figure a document shows, with the line its fence opens on.
+def fenced(text: str, offset: int = 0) -> Iterator[tuple[str, str, int, str]]:
+    """Read each directive a document holds: its name, argument, line and body.
 
-    The document is parsed as CommonMark, as MyST parses it, and a figure is a
-    fence whose info string is the ``figure`` directive. A figure inside another
-    directive is read from that directive's body, and one inside code, or inside
-    a directive whose body is not markdown, is a quotation and is not shown.
+    The document is parsed as CommonMark, as MyST parses it, and a directive is
+    a fence whose info string names one. A directive inside another is read from
+    that directive's body, and one inside code, inside a figure, or inside a
+    directive whose body is not markdown, is a quotation and is not read.
     """
-    found = []
     for token in MarkdownIt("commonmark").parse(text):
         if token.type != "fence" or token.map is None:
             continue
@@ -2424,13 +2423,28 @@ def shown(text: str, offset: int = 0) -> list[Figure]:
         if match is None:
             continue
         line = offset + token.map[0] + 1
-        if match["name"] == "figure":
-            options, content = directive_options(token.content)
-            target = (match["argument"] or "").strip()
+        yield match["name"], (match["argument"] or "").strip(), line, token.content
+        if match["name"] not in NOT_MARKDOWN | {"figure"}:
+            yield from fenced(token.content, offset=line)
+
+
+def shown(text: str) -> list[Figure]:
+    """Read every figure a document shows, with the line its fence opens on."""
+    found = []
+    for name, target, line, body in fenced(text):
+        if name == "figure":
+            options, content = directive_options(body)
             found.append(Figure(line, target, options.get("alt", ""), caption(content)))
-        elif match["name"] not in NOT_MARKDOWN:
-            found.extend(shown(token.content, offset=line))
     return found
+
+
+def drawn(text: str) -> list[tuple[int, dict[str, str]]]:
+    """Read every diagram a document draws: its fence's line, and its options."""
+    return [
+        (line, directive_options(body)[0])
+        for name, _, line, body in fenced(text)
+        if name == "mermaid"
+    ]
 
 
 def figure_faults(path: Path, text: str) -> list[str]:
@@ -2439,7 +2453,9 @@ def figure_faults(path: Path, text: str) -> list[str]:
     A figure is named relative to the specification, in its own folder
     ``figures/<stem>/``, exists, and has alt text and a caption. Every file in
     that folder, at any depth, is shown by a figure, is a PNG by its name and its
-    signature, and is no larger than :data:`FIGURE_LIMIT`.
+    signature, and is no larger than :data:`FIGURE_LIMIT`. A diagram drawn with
+    the ``mermaid`` directive has alt text and a caption, and no ``:config:``,
+    as it takes the settings every diagram shares.
 
     A target is read only in that form: what follows the folder is a relative
     path with no empty, ``.`` or ``..`` part. An absolute remainder, as after
@@ -2464,6 +2480,14 @@ def figure_faults(path: Path, text: str) -> list[str]:
             faults.append(f"{at}: has no alt text")
         if not item.caption:
             faults.append(f"{at}: has no caption")
+    for line, options in drawn(text):
+        at = f"{where(path, line)}: {{mermaid}}"
+        if not options.get("alt", "").strip():
+            faults.append(f"{at}: has no alt text")
+        if not options.get("caption", "").strip():
+            faults.append(f"{at}: has no caption")
+        if "config" in options:
+            faults.append(f"{at}: has a :config: of its own")
     files = sorted(file for file in folder.rglob("*") if file.is_file())
     for file in files:
         if file not in seen:
@@ -2581,6 +2605,71 @@ def test_figure_faults_finds_a_figure_without_alt_text_or_a_caption(tmp_path):
     assert "b.png: has no alt text" in faults[1]
     assert "c.png: has no caption" in faults[2]
     assert "d.png: has no alt text" in faults[3]
+
+
+def diagram(
+    *,
+    alt: str | None = "A demo.",
+    caption: str | None = "The demo.",
+    config: str | None = None,
+) -> str:
+    """Write a diagram as MyST draws one, with its alt text and caption."""
+    options = (("config", config), ("alt", alt), ("caption", caption))
+    lines = "".join(
+        f":{key}: {value}".rstrip() + "\n"
+        for key, value in options
+        if value is not None
+    )
+    return f"```{{mermaid}}\n{lines}\nflowchart LR\n    a --> b\n```\n"
+
+
+def test_figure_faults_passes_a_diagram_drawn_as_section_3_9_says(tmp_path):
+    """A diagram with alt text, a caption and no settings of its own is no fault."""
+    path = figured(tmp_path, diagram(), {})
+
+    assert faults_of(path) == []
+
+
+def test_figure_faults_finds_a_diagram_without_alt_text_or_a_caption(tmp_path):
+    """Each diagram has alt text and a caption, neither of them empty."""
+    body = "\n".join(
+        [
+            diagram(alt=None),
+            diagram(alt=""),
+            diagram(caption=None),
+            diagram(caption=""),
+        ]
+    )
+    path = figured(tmp_path, body, {})
+
+    faults = faults_of(path)
+
+    assert [fault.rpartition("{mermaid}: ")[2] for fault in faults] == [
+        "has no alt text",
+        "has no alt text",
+        "has no caption",
+        "has no caption",
+    ]
+
+
+def test_figure_faults_finds_a_diagram_with_settings_of_its_own(tmp_path):
+    """A diagram takes the settings every diagram shares, so has no ``:config:``."""
+    path = figured(tmp_path, diagram(config='{"theme": "dark"}'), {})
+
+    (fault,) = faults_of(path)
+
+    assert fault.endswith("{mermaid}: has a :config: of its own")
+
+
+def test_figure_faults_reads_a_diagram_where_myst_draws_one(tmp_path):
+    """A diagram inside another directive is drawn, and one inside code is quoted."""
+    drawn = "````{note}\n" + diagram(alt=None) + "````\n"
+    quoted = "````markdown\n" + diagram(caption=None) + "````\n"
+    path = figured(tmp_path, drawn + "\n" + quoted, {})
+
+    (fault,) = faults_of(path)
+
+    assert fault.endswith("{mermaid}: has no alt text")
 
 
 def test_figure_faults_finds_a_figure_outside_its_own_folder(tmp_path):
