@@ -7,9 +7,11 @@
 
 sphinxcontrib-mermaid writes the settings of ``mermaid_config`` as front matter
 before each diagram without a ``:config:``, and Mermaid reads only the first front
-matter it is given. A diagram whose body opens with front matter of its own then
-draws nothing, and Mermaid shows its error graphic on the page, while the build
-passes, since the reader's browser draws the diagram (docs spec §8 item 9). So the
+matter it is given. A diagram whose body opens with front matter of its own is
+then lost while the build passes, since the reader's browser draws the diagram
+(docs spec §8 item 9). Mermaid 11.12.1 fails to parse a flowchart, a state diagram
+or an entity relationship diagram that does, and shows its error graphic on the
+page. It draws a gitGraph without the settings of its own front matter. So the
 built HTML is read, as only it holds the text Mermaid is given.
 
 The checks of a tree run on small pages written here, and on the real build
@@ -28,6 +30,10 @@ if TYPE_CHECKING:
 #: A diagram's settings, as Mermaid reads them: a line of three dashes, then
 #: everything up to the next.
 FRONT = "---"
+
+#: What opens a Mermaid comment or directive, which Mermaid drops once it has
+#: taken the first front matter.
+COMMENT = "%%"
 
 #: What sphinxcontrib-mermaid writes before a diagram without a ``:config:``.
 SETTINGS = "---\nconfig:\n  theme: default\n---\n"
@@ -67,7 +73,12 @@ def diagrams(html: str) -> list[str]:
 
 
 def front_matters(code: str) -> int:
-    """Count the front matters a diagram's text opens with, blank lines between."""
+    """Count the front matters a diagram's text opens with.
+
+    Blank lines between them are passed over, and so are comments and directives,
+    since Mermaid drops both after taking the first front matter, leaving the next
+    at the head of the diagram.
+    """
     lines = [line.strip() for line in code.strip().split("\n")]
     count, at = 0, 0
     while at < len(lines) and lines[at] == FRONT:
@@ -75,7 +86,7 @@ def front_matters(code: str) -> int:
             break
         count += 1
         at = lines.index(FRONT, at + 1) + 1
-        while at < len(lines) and not lines[at]:
+        while at < len(lines) and (not lines[at] or lines[at].startswith(COMMENT)):
             at += 1
     return count
 
@@ -128,6 +139,14 @@ def test_a_diagram_opening_with_its_own_front_matter_has_two():
     assert front_matters(SETTINGS + "\n\n" + own) == 2
 
 
+def test_a_comment_before_a_second_front_matter_does_not_hide_it():
+    """Mermaid drops comments and directives after the first, so they hide nothing."""
+    own = "---\ntitle: A demo\n---\nflowchart LR\n  a --> b\n"
+
+    assert front_matters(SETTINGS + "%% Diagram metadata\n" + own) == 2
+    assert front_matters(SETTINGS + '\n%%{init: {"theme": "base"}}%%\n\n' + own) == 2
+
+
 def test_a_line_of_dashes_inside_a_diagram_is_no_front_matter():
     """Only the lines opening a diagram can be its front matter."""
     assert front_matters(SETTINGS + "flowchart LR\n  a --> b\n---\nc\n---\n") == 1
@@ -162,13 +181,26 @@ def test_the_report_names_each_page_and_diagram_at_fault(tmp_path):
     assert faults == ["deeper/b.html: diagram 2 opens with 2 front matters"]
 
 
+def test_the_report_names_a_diagram_with_a_comment_before_its_own(tmp_path):
+    """A comment between the settings and a diagram's own front matter is no cover."""
+    hidden = pre(
+        SETTINGS + "%% Diagram metadata\n---\ntitle: A demo\n---\nflowchart LR"
+    )
+    page(tmp_path, "a.html", hidden)
+
+    _, faults = check(tmp_path)
+
+    assert faults == ["a.html: diagram 1 opens with 2 front matters"]
+
+
 def test_no_built_diagram_opens_with_a_second_front_matter(html_root):
     """No diagram the documentation draws opens with front matter of its own."""
     _, faults = check(html_root)
 
     assert not faults, (
-        "Mermaid reads only the first front matter, so these draw nothing: give a "
-        "diagram's settings as :config: and its title as :title:\n" + "\n".join(faults)
+        "Mermaid reads only the first front matter, so these draw nothing or lose "
+        "their own settings: give a diagram's settings as :config: and its title as "
+        ":title:\n" + "\n".join(faults)
     )
 
 

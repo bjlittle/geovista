@@ -515,7 +515,8 @@ that it matches the roadmap diagram beside it. The prose stays the authority and
 restates it, so a diagram draws what rarely changes, and a review reads the two together. A
 scene is still shown with a render (workflow rule 3.5). Row 12 of §4 adds diagrams to the
 check: each has alt text and a caption, and no `:config:`. Row 13 reads the built HTML, and
-refuses a diagram that opens with a second front matter, since Mermaid draws nothing for one.
+refuses a diagram that opens with a second front matter, which Mermaid either fails to draw or
+draws without that front matter's settings.
 
 Row 8 of §4 adds the check, item 11 of §3.5. Each figure a specification shows is named
 relative to it, as `figures/<stem>/<file>.png`, exists, and has `:alt:` text and a caption.
@@ -768,7 +769,11 @@ that was taken from one that was dropped.
    the directive's options and the check of §3.9 refuses a `:config:`. Row 12 left it to a
    gate on the built HTML. Row 13 of §4 adds `tests/docs/test_rendered_diagrams.py`, which
    reads each diagram in the built HTML and fails when one opens with a second front matter,
-   naming its page and which diagram it is.
+   naming its page and which diagram it is. Measured with Mermaid 11.12.1 while the gate was
+   built, such a flowchart, state diagram or entity relationship diagram draws nothing, and
+   a gitGraph is drawn without the settings of its own front matter. Neither outcome changes
+   with a comment or a directive between the two, since Mermaid drops those once it has
+   taken the first, and the gate passes over them too.
 
 (docs-spec-9)=
 ## 9. References

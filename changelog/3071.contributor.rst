@@ -2,5 +2,5 @@ A new test reads every Mermaid diagram in the built documentation and fails
 when one opens with a second front matter block. sphinxcontrib-mermaid writes
 the shared settings of ``mermaid_config`` as front matter before each diagram,
 and Mermaid reads only the first block, so a diagram with front matter of its
-own draws nothing while the build still passes (docs spec §8 item 9).
-(:user:`claude`)
+own draws nothing, or loses its own settings, while the build still passes
+(docs spec §8 item 9). (:user:`claude`)
