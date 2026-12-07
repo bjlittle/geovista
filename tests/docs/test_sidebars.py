@@ -151,3 +151,23 @@ def test_wide_breakpoint_is_the_theme_breakpoint(goto):
     wide = goto(WIDE + 1)
     assert click_visible(wide, ".primary-toggle"), "no visible primary toggle"
     assert not dialog(wide, PRIMARY_MODAL)["open"], "above the breakpoint is a dialog"
+
+
+def test_the_version_badge_is_never_fetched(goto):
+    """Confirm a page opens without waiting on the sidebar's version badge.
+
+    The badge is the only remote image a page loads, from ``img.shields.io``, and
+    pages open on ``load``, which waits for every image, so a slow shields.io
+    timed out the tests on pages they don't even look at (#3070). Offline, the
+    badge never loads either, so this only fails where the network reaches it.
+
+    """
+    page = goto(WIDE_WIDTHS[0])
+    widths = page.evaluate(
+        "[...document.images]"
+        ".filter(image => image.src.startsWith('https://img.shields.io/'))"
+        ".map(image => image.naturalWidth)"
+    )
+
+    assert widths, "no shields.io badge found, so nothing was checked"
+    assert widths == [0] * len(widths), "the badge was fetched"
