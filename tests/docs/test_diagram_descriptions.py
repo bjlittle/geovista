@@ -73,8 +73,12 @@ def build(src: Path, out: Path, page: str) -> str:
     from sphinx.util.docutils import docutils_namespace  # noqa: PLC0415
 
     src.mkdir()
+    # "app" silences a node registered twice, as a build in this process without
+    # docutils_namespace leaves sphinx's own nodes registered.
     (src / "conf.py").write_text(
-        'extensions = ["myst_parser", "diagram_descriptions"]\n', encoding="utf-8"
+        'extensions = ["myst_parser", "diagram_descriptions"]\n'
+        'suppress_warnings = ["app"]\n',
+        encoding="utf-8",
     )
     (src / "index.md").write_text(page, encoding="utf-8")
     warning = io.StringIO()
