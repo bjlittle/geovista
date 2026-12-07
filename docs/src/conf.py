@@ -181,6 +181,7 @@ extensions = [
     "parallel_build",
     "readingtime",
     "scene_footprint",
+    "diagram_descriptions",
     "sphinx.ext.autodoc",
     "sphinx.ext.autosummary",
     "autoapi.extension",

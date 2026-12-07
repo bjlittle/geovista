@@ -5,4 +5,6 @@ mapped many times, how a mesh's globe is read, and how the records a
 specification keeps refer to each other. Every diagram drawn with the
 ``mermaid`` directive now shares the roadmap diagrams' look, light on a white
 ground in either theme and at its own size, and the conventions test holds a
-specification's diagrams to alt text and a caption. (:user:`claude`)
+specification's diagrams to alt text and a caption. A screen reader reads
+that alt text as the diagram's description, which sphinxcontrib-mermaid would
+otherwise leave out of the page. (:user:`claude`)

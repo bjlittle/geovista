@@ -57,7 +57,7 @@ Key extensions configured in `src/conf.py`:
 
 ⚠️ **`mermaid_config` goes before every diagram without a `:config:`, as front matter**, and
 Mermaid reads only the first, so a body opening `---` draws nothing and no build warns: give
-settings as `:config:`, a title as `:title:`. A spec's diagram has `:alt:` and `:caption:` (docs spec §3.9).
+settings as `:config:`, a title as `:title:`. A spec's diagram has `:alt:` and `:caption:` (docs spec §3.9); sphinxcontrib-mermaid drops `:alt:` from the HTML, so `_ext/diagram_descriptions.py` writes it in as `accDescr`.
 ⚠️ **A new `intersphinx_mapping` entry needs a vendored inventory.** Add the URL to
 `INTERSPHINX_URLS` in `src/conf.py` — the single source of truth, read by
 `.github/scripts/inventories.py` — then `pixi run -e docs fetch-inventories` and commit
@@ -196,4 +196,4 @@ Tooltips) and `testing.rst` (:fa:`window-maximize` Browser Tests), which documen
 
 ---
 
-**Last Updated**: 1 December 2026
+**Last Updated**: 7 December 2026

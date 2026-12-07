@@ -506,13 +506,15 @@ A diagram that shows how something works, such as the states an item passes thro
 order in which a value is looked for, is drawn with Mermaid rather than kept as a file. It is
 written in the specification with MyST's `mermaid` directive, with `:alt:` text and a
 `:caption:` as a figure has, and the reader's browser draws it, as it draws the diagram under
-each roadmap. It takes the settings that `mermaid_config` in `docs/src/conf.py` gives every
-diagram, and none of its own: Mermaid's light theme on a white ground, in the dark theme too,
-at its own size and in 12-pixel type, so that it matches the roadmap diagram beside it. The
-prose stays the authority and the diagram restates it, so a diagram draws what rarely
-changes, and a review reads the two together. A scene is still shown with a render
-(workflow rule 3.5). Row 12 of §4 adds diagrams to the check: each has alt text and a
-caption, and no `:config:`.
+each roadmap. sphinxcontrib-mermaid leaves the alt text out of the page, so
+`docs/src/_ext/diagram_descriptions.py` writes it into the diagram as Mermaid's `accDescr`, and
+a screen reader reads it as the drawn diagram's description. The diagram takes the settings
+that `mermaid_config` in `docs/src/conf.py` gives every diagram, and none of its own: Mermaid's
+light theme on a white ground, in the dark theme too, at its own size and in 12-pixel type, so
+that it matches the roadmap diagram beside it. The prose stays the authority and the diagram
+restates it, so a diagram draws what rarely changes, and a review reads the two together. A
+scene is still shown with a render (workflow rule 3.5). Row 12 of §4 adds diagrams to the
+check: each has alt text and a caption, and no `:config:`.
 
 Row 8 of §4 adds the check, item 11 of §3.5. Each figure a specification shows is named
 relative to it, as `figures/<stem>/<file>.png`, exists, and has `:alt:` text and a caption.
