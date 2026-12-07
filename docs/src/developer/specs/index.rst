@@ -143,6 +143,19 @@ work has moved past, such as an **Open** item whose issue has closed.
 Decisions and Verification
 --------------------------
 
+.. mermaid::
+   :alt: An entity relationship diagram. A specification agrees decisions, plans roadmap rows, records open items. Each decision has one Verification row. A row owns decisions and owes open items. An open item is tracked by one issue.
+   :caption: The records a specification keeps, and how they refer to each other.
+
+   erDiagram
+       SPECIFICATION ||--o{ DECISION : agrees
+       SPECIFICATION ||--o{ ROW : plans
+       SPECIFICATION ||--o{ ITEM : records
+       DECISION ||--|| VERIFICATION : "is shown by"
+       ROW ||--o{ DECISION : owns
+       ROW ||--o{ ITEM : owes
+       ITEM |o--o| ISSUE : "is tracked by"
+
 Each specification records what was agreed in its Decisions section, and shows
 in its Verification section whether each decision was delivered. Together they
 are its ledger, which ledger spec §3.2, §3.3, §3.4 set out.

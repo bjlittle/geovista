@@ -241,6 +241,27 @@ pending. Its states:
 | `✍️ signed off` | a reviewer checked it | the date, reviewer and pull request | what the reviewer checked |
 | `🗄️ retired` | its decision is retired | the date and pull request | what replaced it, if anything |
 
+```{mermaid}
+:alt: A state diagram of a Verification row. It starts pending when its decision is added. A test makes it verified, and a reviewer's check makes it signed off, which a later test turns into verified. Retiring the decision retires the row from any state.
+:caption: The states of a Verification row.
+
+stateDiagram-v2
+    direction TB
+    state "⏳ pending" as pending
+    state "✅ verified" as verified
+    state "✍️ signed off" as signed
+    state "🗄️ retired" as retired
+    [*] --> pending: its decision is added
+    pending --> verified: a test exercises it
+    pending --> signed: a reviewer checks it
+    signed --> verified: a test is written for it
+    verified --> verified: more evidence
+    pending --> retired: its decision is retired
+    signed --> retired: its decision is retired
+    verified --> retired: its decision is retired
+    retired --> [*]
+```
+
 A test file named as evidence cites the decision, in a comment or a docstring, and may cite
 several. A test is named by its file, not its function, since a function is renamed far more
 often than a file is moved. A verified row can gain evidence later, and a signed-off row can

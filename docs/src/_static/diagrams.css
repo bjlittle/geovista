@@ -1,0 +1,27 @@
+/*
+ * The diagrams drawn with the mermaid directive and a caption (docs spec §3.9).
+ *
+ * sphinxcontrib-mermaid fits every diagram into a box 500 pixels high and as
+ * wide as the page, so a small diagram floats in it and a wide one shrinks past
+ * reading. These keep the size mermaid_config draws them at, and scroll when
+ * wider than the page. They are drawn in Mermaid's light theme, so on a dark
+ * page they keep a white ground, and the theme's dark-page filter is lifted, as
+ * it is from the roadmap diagrams.
+ */
+figure pre.mermaid {
+    overflow-x: auto;
+}
+
+figure pre.mermaid > svg {
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+}
+
+html[data-theme=dark] figure pre.mermaid {
+    background: #ffffff;
+}
+
+html[data-theme=dark] figure pre.mermaid > svg {
+    filter: none;
+}
