@@ -44,7 +44,7 @@ jobs:
     environment: development
 
     steps:
-      - uses: plbstl/first-contribution@2c36bdb58684587f60549a69aaa3ec00b9d5f4fe
+      - uses: plbstl/first-contribution@83d01791d731da2511177cd1d0e8834ee87678ab
         with:
           token: ${{ secrets.GEOVISTA_BOT_TOKEN }}
 
