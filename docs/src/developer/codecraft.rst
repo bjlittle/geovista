@@ -154,13 +154,54 @@ Additionally, this workflow mirrors the development model adopted by the `pyvist
 trusted collaborators.
 
 
+.. _gv-developer-codecraft-scorecard:
+.. _tippy-gv-developer-codecraft-scorecard:
+
+:fa:`shield-halved` OpenSSF Scorecard
+-------------------------------------
+
+:fa:`file-code` **Reference:**
+
+- :bash:`.github/workflows/ci-scorecard.yml`
+
+The `OpenSSF Scorecard`_ rates how well a project protects its supply chain,
+through `checks`_ such as Pinned-Dependencies, Token-Permissions and
+Branch-Protection. Our ``ci-scorecard`` workflow runs it every Sunday, on each
+push to ``main``, and when a branch protection rule changes. The results go to
+the Scorecard API, which serves the badge in the ``README`` and the
+`Scorecard viewer`_, and to :fab:`github` code scanning, which lists each
+finding under the repository's **Security** tab.
+
+Our :ref:`Token Permissions <tippy-gv-developer-checks-token-permissions>`
+repository check holds every workflow to what Scorecard's Token-Permissions
+check asks for.
+
+.. attention::
+    :class: dropdown
+
+    The Scorecard API only accepts results from a workflow that keeps to its
+    `workflow restrictions`_. ``ci-scorecard`` sets no top-level ``env`` or
+    ``defaults``, and its ``analysis`` job runs only the actions Scorecard
+    approves, so it has no ``run`` step and uses none of our composite actions.
+    If an edit breaks a restriction, ``fail_on_publish_error`` fails the run,
+    so the badge never goes stale unnoticed.
+
+    The ``pip install`` in ``ci-tests-pypi.yml`` is unpinned on purpose, as
+    that workflow tests the latest releases ``pip`` resolves. The
+    Pinned-Dependencies check will always flag it.
+
+
 .. comment
 
    🔗 URL resources in alphabetical order:
 
 
+.. _checks: https://github.com/ossf/scorecard/blob/main/docs/checks.md
 .. _cooldown period: https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference#cooldown
 .. _generative AI tools: https://devguide.python.org/getting-started/generative-ai/
+.. _OpenSSF Scorecard: https://scorecard.dev/
 .. _pinning-strategy: https://pixi.prefix.dev/latest/reference/pixi_configuration/#pinning-strategy
 .. _Python Developer's Guide: https://devguide.python.org/
+.. _Scorecard viewer: https://scorecard.dev/viewer/?uri=github.com/bjlittle/geovista
 .. _unpinned-uses: https://docs.zizmor.sh/audits/#unpinned-uses
+.. _workflow restrictions: https://github.com/ossf/scorecard-action#workflow-restrictions
