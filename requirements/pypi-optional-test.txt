@@ -1,4 +1,5 @@
 codecov >=2.1.13,<2.2
+coverage >=7.17.5,<7.19
 markdown-it-py >=3.0.0,<4.4
 playwright >=1.63.0,<1.66
 pytest >=8.4.0,<9.3

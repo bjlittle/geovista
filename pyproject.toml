@@ -717,6 +717,9 @@ python = "3.14.*"
 
 [tool.pixi.feature.test.dependencies]
 codecov = ">=2.1.13,<3"
+# required by the "upload coverage" job of "ci-tests.yml", which combines the
+# coverage data of the test jobs from the locked environment rather than pip
+coverage = ">=7.17.5,<8"
 # required by "tests/test_readme_examples.py", which reads the readme as commonmark
 markdown-it-py = ">=3.0.0,<5"
 pytest = ">=8.4.0,<10"
