@@ -9,8 +9,9 @@
 # top-level "env" or "defaults", and no write permission at the top level. The
 # "analysis" job must also have no "env", "defaults", container or service, run
 # on a GitHub-hosted Ubuntu runner, and use only the approved actions below, so
-# none of this repository's composite actions. "fail_on_publish_error" fails the
-# run if the API refuses the results, rather than leaving the badge stale.
+# no "run" step and none of this repository's composite actions.
+# "fail_on_publish_error" fails the run if the API refuses the results, rather
+# than leaving the badge stale.
 
 name: ci-scorecard
 
