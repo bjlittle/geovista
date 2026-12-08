@@ -1,0 +1,3 @@
+A new GitHub Actions workflow runs the OpenSSF Scorecard weekly and on every
+push to ``main``, publishing its results to the Scorecard API and to code
+scanning. The README shows the score as a badge. (:user:`claude`)
