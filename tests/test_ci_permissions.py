@@ -17,6 +17,7 @@ Token-Permissions check scores it (#3059, #3073).
 from __future__ import annotations
 
 from pathlib import Path
+import sys
 
 import pytest
 import yaml
@@ -28,18 +29,23 @@ CHECK = "token-permissions"
 WORKFLOWS = Path(__file__).parents[1] / ".github" / "workflows"
 
 
+def _workflows(directory: Path) -> list[Path]:
+    """Return the workflows in the directory, under either suffix GitHub reads."""
+    return sorted([*directory.glob("*.yml"), *directory.glob("*.yaml")])
+
+
 def _granting(directory: Path) -> list[str]:
     """Return the workflows in the directory whose top level is not ``{}``."""
     return [
         path.name
-        for path in sorted([*directory.glob("*.yml"), *directory.glob("*.yaml")])
+        for path in _workflows(directory)
         if yaml.safe_load(path.read_text(encoding="utf-8")).get("permissions") != {}
     ]
 
 
 def test_every_workflow_grants_nothing_at_the_top_level():
     """Each workflow leaves its permissions to its jobs."""
-    assert any(WORKFLOWS.glob("*.yml")), f"no workflows found in {WORKFLOWS}"
+    assert _workflows(WORKFLOWS), f"no workflows found in {WORKFLOWS}"
     granting = _granting(WORKFLOWS)
 
     assert not granting, (
@@ -77,3 +83,24 @@ def test_a_workflow_granting_per_job_passes(tmp_path):
     )
 
     assert _granting(tmp_path) == []
+
+
+@pytest.mark.parametrize("name", ["valid.yml", "valid.yaml"])
+def test_the_gate_reads_a_workflow_under_either_suffix(tmp_path, monkeypatch, name):
+    """GitHub reads both suffixes, so the gate counts and checks both."""
+    (tmp_path / name).write_text(
+        "on: push\npermissions: {}\njobs:\n  job:\n    runs-on: ubuntu-latest\n"
+        "    steps:\n      - run: 'true'\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(sys.modules[__name__], "WORKFLOWS", tmp_path)
+
+    test_every_workflow_grants_nothing_at_the_top_level()
+
+
+def test_the_gate_fails_where_there_is_no_workflow(tmp_path, monkeypatch):
+    """A directory with no workflow fails, rather than passing with none checked."""
+    monkeypatch.setattr(sys.modules[__name__], "WORKFLOWS", tmp_path)
+
+    with pytest.raises(AssertionError, match="no workflows found"):
+        test_every_workflow_grants_nothing_at_the_top_level()
