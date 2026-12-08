@@ -20,8 +20,7 @@ defaults:
   run:
     shell: bash -l {0}
 
-permissions:
-  issues: write
+permissions: {}
 
 # "xvfb-run" provides the display, from the xvfb and mesa the runner image
 # ships, so no step installs them; pyvista renders off screen within it
@@ -40,6 +39,10 @@ jobs:
       fail-fast: false
       matrix:
         os: ["ubuntu-22.04"]
+
+    # the report of a failed run opens an issue
+    permissions:
+      issues: write
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1

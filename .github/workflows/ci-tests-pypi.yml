@@ -23,8 +23,7 @@ defaults:
   run:
     shell: bash -l {0}
 
-permissions:
-  issues: write
+permissions: {}
 
 env:
   CARTOPY_SHARE_DIR: ~/.local/share/cartopy
@@ -45,6 +44,10 @@ jobs:
       matrix:
         os: ["ubuntu-22.04"]
         version: ["3.13", "3.14"]
+
+    # the report of a failed scheduled run opens an issue
+    permissions:
+      issues: write
 
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1

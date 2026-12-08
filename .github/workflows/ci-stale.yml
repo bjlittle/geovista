@@ -12,14 +12,18 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-permissions:
-  actions: write
-  issues: write
-  pull-requests: write
+permissions: {}
 
 jobs:
   stale:
     runs-on: "ubuntu-latest"
+
+    # actions/stale labels and closes issues and pull requests, and keeps its
+    # state between runs in the actions cache
+    permissions:
+      actions: write
+      issues: write
+      pull-requests: write
 
     steps:
       - uses: actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93
