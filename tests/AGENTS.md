@@ -106,7 +106,7 @@ you wanted. Predict the tag from the date and `main`, then bake it into `DATA_VE
 `tests/docs` covers what no other Python test reaches: a headless chromium driven
 over a built site with playwright for the theme chrome — sidebar toggles, dialogs,
 carousel, tooltips — the sphinx configuration read off the built HTML or a
-throwaway in-process build, and the off-site assets no page may load (#2559).
+throwaway in-process build, and the off-site assets no page may load (#2559). `goto` aborts the sidebar's shields.io badge, which `load` would wait on (#3070).
 
 ```bash
 pixi run -e geovista tests-docs-browser-install   # one-off, fetches chromium

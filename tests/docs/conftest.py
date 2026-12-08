@@ -55,6 +55,11 @@ API_PAGE = "reference/generated/api/geovista/bridge/index.html"
 #: without the page itself scrolling.
 HEIGHT = 900
 
+#: The sidebar's version badge, a page's only remote image, which is never
+#: fetched: pages open on "load", which waits for every image, so a slow
+#: img.shields.io timed out tests on pages they don't look at (#3070).
+BADGE = "https://img.shields.io/**"
+
 #: An element the themes inject on every page, used to detect settled chrome.
 SENTINEL = ".primary-toggle"
 
@@ -254,6 +259,7 @@ def goto(browser: Browser, html_root: Path) -> Iterator[Callable[..., Page]]:
 
     def factory(width: int, page: str = "index.html") -> Page:
         instance = browser.new_page(viewport={"width": width, "height": HEIGHT})
+        instance.route(BADGE, lambda route: route.abort())
         # "load" waits for the gallery thumbnails the carousel asserts on
         instance.goto((html_root / page).as_uri(), wait_until="load")
         instance.wait_for_function(
