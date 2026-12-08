@@ -91,7 +91,8 @@ Split on NUL or LF, never `str.splitlines()` (U+2028, #2823).
 default or base branch**, so key `concurrency` on the issue or PR number. Suppress
 zizmor's `dangerous-triggers` inline, with why the trigger is safe beside it (#2636).
 **Every workflow sets `permissions: {}` at the top**, and each job grants what it needs,
-with a comment saying why: SPEC 8 asks for it, and OpenSSF Scorecard scores it (#3059).
+with a comment saying why: SPEC 8 asks for it, OpenSSF Scorecard scores it (#3059), and
+`tests/test_ci_permissions.py` enforces it.
 
 ⚠️ **Every `docs` build task wipes the build first.** `make` and `doctest`
 both `depends-on` `clean`, and `serve-html`, `tests-docs` and
