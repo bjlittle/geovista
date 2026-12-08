@@ -1,0 +1,3 @@
+Added ``coverage`` as a direct dependency of the ``test`` environment and
+extra, so that the coverage job in CI runs the release that ``pixi.lock``
+pins, rather than installing the latest with ``pip``. (:user:`claude`)
