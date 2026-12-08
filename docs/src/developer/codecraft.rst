@@ -172,8 +172,9 @@ the Scorecard API, which serves the badge in the ``README`` and the
 `Scorecard viewer`_, and to :fab:`github` code scanning, which lists each
 finding under the repository's **Security** tab.
 
-Our :ref:`Token Permissions <gv-developer-checks-token-permissions>` repository
-check holds every workflow to what Scorecard's Token-Permissions check asks for.
+Our :ref:`Token Permissions <tippy-gv-developer-checks-token-permissions>`
+repository check holds every workflow to what Scorecard's Token-Permissions
+check asks for.
 
 .. attention::
     :class: dropdown

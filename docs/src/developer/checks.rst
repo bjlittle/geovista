@@ -641,7 +641,7 @@ with a comment saying why.
 **Declaring an exception:** None.
 
 **More:** `SPEC 8`_, on securing the release process, and
-:ref:`OpenSSF Scorecard <gv-developer-codecraft-scorecard>`.
+:ref:`OpenSSF Scorecard <tippy-gv-developer-codecraft-scorecard>`.
 
 
 .. _gv-developer-checks-repository-checks:
