@@ -16,14 +16,17 @@ defaults:
   run:
     shell: bash -l {0}
 
-permissions:
-  contents: read
-  issues: write
-  pull-requests: write
+permissions: {}
 
 jobs:
   triage:
     runs-on: "ubuntu-latest"
+
+    # actions/labeler reads its config and labels the pull request, as the gh steps do
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
