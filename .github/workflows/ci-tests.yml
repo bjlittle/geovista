@@ -1,7 +1,6 @@
 # Reference:
 #   - https://github.com/actions/checkout
 #   - https://github.com/actions/download-artifact
-#   - https://github.com/actions/setup-python
 #   - https://github.com/actions/upload-artifact
 #   - https://github.com/codecov/codecov-action
 #   - https://github.com/prefix-dev/setup-pixi
@@ -168,13 +167,11 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+      - name: "setup pixi"
+        uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e
         with:
-          python-version: "3.x"
-
-      - run: |
-          python -m pip install --upgrade pip
-          pip install coverage
+          environments: "test"
+          frozen: true
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
@@ -183,8 +180,8 @@ jobs:
 
       - name: "create coverage report"
         run: |
-          coverage combine ci-test-coverage*
-          coverage xml --omit=*/_version.py
+          pixi run --frozen -e test coverage combine ci-test-coverage*
+          pixi run --frozen -e test coverage xml --omit=*/_version.py
 
       - name: "upload coverage report"
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5
