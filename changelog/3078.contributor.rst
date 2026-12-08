@@ -1,0 +1,3 @@
+The changelog check in CI now runs from the locked ``pixi`` ``test``
+environment, rather than installing the latest ``click`` and ``towncrier``
+with ``pip``. (:user:`claude`)
