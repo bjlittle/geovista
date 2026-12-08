@@ -543,7 +543,7 @@ For consistency, the following structure is recommended for our labels:
   or subsection it's referencing, with hyphens replacing spaces and special
   characters, and all characters in lower case e.g.,
   ``gv-developer-documentation-cross-references`` for the
-  :ref:`gv-developer-documentation-cross-references` section in this
+  :ref:`tippy-gv-developer-documentation-cross-references` section in this
   ``docs/src/developer/documentation.rst`` document. If the label doesn't proceed
   a section or subsection title, then use a suitable description that is concise
   and uniquely identifies the location within the document. Avoid using
@@ -711,6 +711,12 @@ Tooltips are skipped for the `sphinx-gallery`_ thumbnails, which render a
 tooltip of their own that a second one would collide with, and for the
 `sphinx-tags`_ badges, whose tooltip repeats the text of the badge that raised
 it.
+
+They are also skipped for every link to a bare ``gv-`` label. Each section
+carries a ``tippy-gv-`` label too, on the same target, so a cross-reference
+names that one instead, as the
+:ref:`Tooltip References <tippy-gv-developer-checks-tooltip-references>` check
+requires.
 
 The ``tippy.js`` and ``popper`` runtime bundles are **vendored** in the
 :bash:`docs/src/_static/js` directory, since the extension otherwise loads them

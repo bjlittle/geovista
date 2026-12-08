@@ -34,33 +34,35 @@ Where It Failed
 
     * - Check
       - Where an Exception Goes
-    * - :ref:`Image Marker <gv-developer-checks-image-marker>`
+    * - :ref:`Image Marker <tippy-gv-developer-checks-image-marker>`
       - ``EXEMPT`` in :bash:`tests/test_image_marker.py`
-    * - :ref:`Reading-Time Banner <gv-developer-checks-reading-time-banner>`
+    * - :ref:`Reading-Time Banner <tippy-gv-developer-checks-reading-time-banner>`
       - ``EXEMPT`` in :bash:`tests/docs/test_readingtime_coverage.py`
-    * - :ref:`Strict Typing <gv-developer-checks-strict-typing>`
+    * - :ref:`Strict Typing <tippy-gv-developer-checks-strict-typing>`
       - ``RELAXED`` in :bash:`tests/test_ci_typing.py`
-    * - :ref:`Python Support <gv-developer-checks-python-support>`
+    * - :ref:`Python Support <tippy-gv-developer-checks-python-support>`
       - none
-    * - :ref:`Dependency Ceilings <gv-developer-checks-dependency-ceilings>`
+    * - :ref:`Dependency Ceilings <tippy-gv-developer-checks-dependency-ceilings>`
       - none
-    * - :ref:`Dependency Floors <gv-developer-checks-dependency-floors>`
+    * - :ref:`Dependency Floors <tippy-gv-developer-checks-dependency-floors>`
       - none
-    * - :ref:`Parallel-Safe Extensions <gv-developer-checks-parallel-safe-extensions>`
+    * - :ref:`Parallel-Safe Extensions <tippy-gv-developer-checks-parallel-safe-extensions>`
       - none
-    * - :ref:`Specification Conventions <gv-developer-checks-spec-conventions>`
+    * - :ref:`Specification Conventions <tippy-gv-developer-checks-spec-conventions>`
       - none
-    * - :ref:`Projection Coverage <gv-developer-checks-projection-coverage>`
+    * - :ref:`Projection Coverage <tippy-gv-developer-checks-projection-coverage>`
       - none
-    * - :ref:`README Examples <gv-developer-checks-readme-examples>`
+    * - :ref:`README Examples <tippy-gv-developer-checks-readme-examples>`
       - none
-    * - :ref:`Pixi Task Tables <gv-developer-checks-pixi-task-tables>`
+    * - :ref:`Pixi Task Tables <tippy-gv-developer-checks-pixi-task-tables>`
       - none
-    * - :ref:`Workflow Rules <gv-developer-checks-workflow-rules>`
+    * - :ref:`Workflow Rules <tippy-gv-developer-checks-workflow-rules>`
       - none
-    * - :ref:`Token Permissions <gv-developer-checks-token-permissions>`
+    * - :ref:`Token Permissions <tippy-gv-developer-checks-token-permissions>`
       - none
-    * - :ref:`Repository Checks <gv-developer-checks-repository-checks>`
+    * - :ref:`Tooltip References <tippy-gv-developer-checks-tooltip-references>`
+      - none
+    * - :ref:`Repository Checks <tippy-gv-developer-checks-repository-checks>`
       - none
 
 .. rubric:: A CI Job Failed
@@ -71,11 +73,11 @@ Where It Failed
 
     * - Check
       - Where an Exception Goes
-    * - :ref:`Changelog Fragment <gv-developer-checks-changelog-fragment>`
+    * - :ref:`Changelog Fragment <tippy-gv-developer-checks-changelog-fragment>`
       - the ``skip-changelog`` label
-    * - :ref:`Specification Statuses <gv-developer-checks-spec-statuses>`
+    * - :ref:`Specification Statuses <tippy-gv-developer-checks-spec-statuses>`
       - none
-    * - :ref:`Specification Renumbering <gv-developer-checks-spec-renumbering>`
+    * - :ref:`Specification Renumbering <tippy-gv-developer-checks-spec-renumbering>`
       - none
 
 
@@ -108,7 +110,7 @@ exists, which you remove.
 in :bash:`tests/test_image_marker.py`, with the reason as its value. A reviewer
 will ask about it.
 
-**More:** :ref:`Image test markers <gv-developer-testing-image-tests-markers>`.
+**More:** :ref:`Image test markers <tippy-gv-developer-testing-image-tests-markers>`.
 
 
 .. _gv-developer-checks-reading-time-banner:
@@ -137,7 +139,7 @@ goes in ``EXEMPT`` in :bash:`tests/docs/test_readingtime_coverage.py`, with the
 reason as a comment beside it. ``EXCLUDED_DIRS`` is not for exceptions: it names
 trees that ``sphinx`` does not publish as written.
 
-**More:** :ref:`The readingtime directive <gv-developer-documentation-sphinx-directives-readingtime>`.
+**More:** :ref:`The readingtime directive <tippy-gv-developer-documentation-sphinx-directives-readingtime>`.
 
 
 .. _gv-developer-checks-strict-typing:
@@ -235,7 +237,7 @@ another name, such as ``h3-py`` for ``h3``, goes in ``RENAMED`` in
 
 **Declaring an exception:** None.
 
-**More:** :ref:`Dependabot <gv-developer-codecraft-dependabot>`.
+**More:** :ref:`Dependabot <tippy-gv-developer-codecraft-dependabot>`.
 
 
 .. _gv-developer-checks-dependency-floors:
@@ -272,7 +274,7 @@ locked.
 
 **Declaring an exception:** None.
 
-**More:** :ref:`Dependabot <gv-developer-codecraft-dependabot>`, and
+**More:** :ref:`Dependabot <tippy-gv-developer-codecraft-dependabot>`, and
 floors spec §4.4.
 
 
@@ -300,7 +302,7 @@ the extension's ``setup``.
 
 **Declaring an exception:** None.
 
-**More:** :ref:`Parallel builds <gv-developer-documentation-parallel>`.
+**More:** :ref:`Parallel builds <tippy-gv-developer-documentation-parallel>`.
 
 
 .. _gv-developer-checks-spec-conventions:
@@ -343,7 +345,7 @@ fault. For the ledger, it names the decision or row, and says one of these:
   *decisions are numbered …*: number them 1 to N, and add a new one at the end.
 - *opens with no state*, *carries no date, user and pull* or *is retired with no
   agreement*: open the entry with ``🤝 Agreed`` and its date, ``{user}`` and
-  ``{pull}``, as in the specifications index's :ref:`gv-developer-specs-decisions`.
+  ``{pull}``, as in the specifications index's :ref:`tippy-gv-developer-specs-decisions`.
   A retired one adds ``; agreed`` and its original date and ``{pull}``.
 - *its last section is not titled Verification* or *holds no ledger*: end the
   specification with a Verification section whose table is headed ``Decision``,
@@ -403,7 +405,7 @@ For an open item, it names the item, and says one of these:
   a new one appended at the end.
 - *opens with no state* or *has no title*: open the entry with its state in
   bold, a dash, then its title in bold, as the specifications index's
-  :ref:`gv-developer-specs-items` shows.
+  :ref:`tippy-gv-developer-specs-items` shows.
 - *carries '…', which is no part*: remove the stray text, or give it the emoji
   of the part it was meant to be.
 - *carries no 🔎*, *was found with no date and pull*, *carries no 🎯* or *carries
@@ -574,7 +576,7 @@ the testing page lists the browser tests of the documentation.
 
 **Declaring an exception:** None.
 
-**More:** :ref:`Pixi tasks <gv-developer-packaging-pixi-tasks>` on the packaging
+**More:** :ref:`Pixi tasks <tippy-gv-developer-packaging-pixi-tasks>` on the packaging
 page.
 
 
@@ -584,7 +586,7 @@ page.
 Workflow Rules
 --------------
 
-**The rule:** The :ref:`How We Work <gv-developer-workflow>` page numbers its
+**The rule:** The :ref:`How We Work <tippy-gv-developer-workflow>` page numbers its
 sections in order, as ``## 2. Title``, and each rule within its section, as
 ``### 2.4 👥 Title``, marked 👥 for everyone, 👩 for people only or 🤖 for AI
 agents only. Each rule opens with its status: ``🤝 Agreed`` with the date, who
@@ -600,7 +602,7 @@ agent session, and a status on every rule says where to look for why it holds.
 **What enforces it:** :bash:`tests/test_workflow_rules.py`, which reads the page
 and ``AGENTS.md`` as text, in every run of the unit tests. The page's reader is
 :bash:`.github/scripts/workflow_rules.py`, which the
-:ref:`renumber guard <gv-developer-checks-spec-renumbering>` shares, to hold each
+:ref:`renumber guard <tippy-gv-developer-checks-spec-renumbering>` shares, to hold each
 rule to its number from one revision to the next.
 
 **When it fails:** The message names the line and the rule. Give a heading its
@@ -611,7 +613,7 @@ the end of its section, and one that no longer holds is retired in place.
 **Declaring an exception:** None.
 
 **More:** workflow rules 7.1 and 7.2 on the
-:ref:`How We Work <gv-developer-workflow>` page.
+:ref:`How We Work <tippy-gv-developer-workflow>` page.
 
 
 .. _gv-developer-checks-token-permissions:
@@ -642,6 +644,39 @@ with a comment saying why.
 
 **More:** `SPEC 8`_, on securing the release process, and
 :ref:`OpenSSF Scorecard <tippy-gv-developer-codecraft-scorecard>`.
+
+
+.. _gv-developer-checks-tooltip-references:
+.. _tippy-gv-developer-checks-tooltip-references:
+
+Tooltip References
+------------------
+
+**The rule:** Every cross-reference names the ``tippy-gv-`` label of its
+target, never the bare ``gv-`` label, in the pages, the changelog fragments,
+and the docstrings and gallery examples of the package.
+
+**Why:** Every section carries both labels, on the same target, and
+``tippy_skip_urls`` in :bash:`docs/src/conf.py` skips the tooltip of any link
+to a bare ``gv-`` label. A reference naming one renders a link with no
+tooltip, and no build warns of it. Tooltips help most on the changelog page,
+where a fragment often links to the page it changed. The bare label stays as
+the anchor of a URL written out in full, such as the one at the end of each
+check's failure message.
+
+**What enforces it:** :bash:`tests/docs/test_tooltip_references.py`, which
+reads every page under :bash:`docs/src`, every fragment under
+:bash:`changelog` and every module under :bash:`src` as text. It needs
+neither ``sphinx`` nor a build, so it runs in every run of the unit tests and
+never skips.
+
+**When it fails:** The message names the file, line and label of each
+reference to a bare ``gv-`` label. Put ``tippy-`` in front of each label.
+
+**Declaring an exception:** None.
+
+**More:** :ref:`Tooltips <tippy-gv-developer-documentation-cross-references-tooltips>`,
+on the settings that decide which links have one.
 
 
 .. _gv-developer-checks-repository-checks:
@@ -697,7 +732,7 @@ type.
 pull request that needs no entry. Bots and automated services get it
 automatically.
 
-**More:** The quality assurance section of the :ref:`changelog guidelines <gv-developer-towncrier>`.
+**More:** The quality assurance section of the :ref:`changelog guidelines <tippy-gv-developer-towncrier>`.
 
 
 .. _gv-developer-checks-spec-statuses:
@@ -773,8 +808,8 @@ Run the check before pushing, with the number of your pull request:
 
 **Declaring an exception:** None.
 
-**More:** :ref:`Statuses <gv-developer-specs-statuses>`,
-:ref:`Open Items <gv-developer-specs-items>`.
+**More:** :ref:`Statuses <tippy-gv-developer-specs-statuses>`,
+:ref:`Open Items <tippy-gv-developer-specs-items>`.
 
 
 .. _gv-developer-checks-spec-renumbering:
@@ -792,7 +827,7 @@ after it takes a new number, so a citation written against the old one still
 resolves, to whatever that number names now, and every other check passes. Items
 and rows are cited by number too, as ``§8 item 9`` and ``row 5 of §10`` are, so
 they are only ever appended. So are the rules of the
-:ref:`How We Work <gv-developer-workflow>` page, cited as ``workflow rule 2.4``:
+:ref:`How We Work <tippy-gv-developer-workflow>` page, cited as ``workflow rule 2.4``:
 each rule on the base branch keeps its number, its agreement and a title like
 the one it had, and a retired rule stays retired.
 

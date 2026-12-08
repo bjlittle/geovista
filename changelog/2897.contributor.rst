@@ -1,4 +1,4 @@
-Added the :ref:`How We Work <gv-developer-workflow>` page to the developer guide.
+Added the :ref:`How We Work <tippy-gv-developer-workflow>` page to the developer guide.
 It holds the rules ``geovista`` is developed by, for people and AI agents alike,
 numbered within their sections. Each rule says whether it applies to everyone, to
 people only or to agents only, and opens with its status: when, by whom and
