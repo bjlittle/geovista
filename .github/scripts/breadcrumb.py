@@ -10,8 +10,8 @@ repository checks page, and a failure of the check ends with a link to it. The
 text is defined here, once, for the pytest hook in "tests/conftest.py" and for the
 scripts that run as checks in CI, which load this module by path.
 
-It imports nothing beyond the standard library, as "ci-changelog.yml" runs its
-script with "click" and "towncrier" installed and nothing else.
+It imports nothing beyond the standard library, so that loading it adds nothing
+to what "changelog.py" needs, which is "click" and "towncrier" alone.
 
 See "docs/src/developer/specs/2026-10-23-repository-checks-design.md", section 3.3.
 

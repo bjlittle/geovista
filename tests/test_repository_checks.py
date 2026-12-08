@@ -76,7 +76,7 @@ def test_breadcrumb_names_the_section(breadcrumb):
 
 
 def test_breadcrumb_needs_no_dependency():
-    """The changelog workflow runs its script with "click" and "towncrier" alone."""
+    """The breadcrumb imports nothing that "changelog.py" does not already need."""
     tree = ast.parse(BREADCRUMB.read_text(encoding="utf-8"))
     imported = {
         alias.name.partition(".")[0]
