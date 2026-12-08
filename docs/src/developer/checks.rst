@@ -58,6 +58,8 @@ Where It Failed
       - none
     * - :ref:`Workflow Rules <gv-developer-checks-workflow-rules>`
       - none
+    * - :ref:`Token Permissions <gv-developer-checks-token-permissions>`
+      - none
     * - :ref:`Repository Checks <gv-developer-checks-repository-checks>`
       - none
 
@@ -610,6 +612,35 @@ the end of its section, and one that no longer holds is retired in place.
 
 **More:** workflow rules 7.1 and 7.2 on the
 :ref:`How We Work <gv-developer-workflow>` page.
+
+
+.. _gv-developer-checks-token-permissions:
+.. _tippy-gv-developer-checks-token-permissions:
+
+Token Permissions
+-----------------
+
+**The rule:** Every workflow in :bash:`.github/workflows` sets
+``permissions: {}`` at the top level, and each job grants the permissions it
+needs in its own ``permissions`` block.
+
+**Why:** Permissions granted at the top level reach every job in the workflow,
+including any added later. A workflow with no top-level block gives each job
+that sets no permissions of its own the repository's default token. With
+nothing granted at the top, a job has only the access it asks for. `SPEC 8`_
+asks for this, and the OpenSSF Scorecard scores it under Token-Permissions.
+
+**What enforces it:** :bash:`tests/test_ci_permissions.py`, which reads each
+workflow's top level, in every run of the unit tests.
+
+**When it fails:** The message names each workflow whose top level is anything
+but ``permissions: {}``, including one that grants only read access. Set
+``permissions: {}`` at its top, and move each grant to the jobs that use it,
+with a comment saying why.
+
+**Declaring an exception:** None.
+
+**More:** `SPEC 8`_, on securing the release process.
 
 
 .. _gv-developer-checks-repository-checks:
