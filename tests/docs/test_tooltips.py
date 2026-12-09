@@ -480,9 +480,10 @@ def test_label_convention_opts_tips_in(tipped):
     """Honour the ``tippy-gv-`` and ``gv-`` labelling convention.
 
     A cross-reference target labelled ``tippy-gv-`` is tipped and one labelled
-    ``gv-`` is not, which is how a page decides for itself. The two differ by a
-    prefix alone, so a ``tippy_skip_urls`` pattern loose enough to catch the
-    second would silently take the first with it.
+    ``gv-`` is not. Every reference names the first, which the Tooltip
+    References check enforces, and the second anchors a URL written out in
+    full. The two differ by a prefix alone, so a ``tippy_skip_urls`` pattern
+    loose enough to catch the second would silently take the first with it.
 
     """
     opted_in, opted_out = 0, []

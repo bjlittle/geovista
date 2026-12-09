@@ -1,4 +1,4 @@
-Added workflow rule 4.10 to :ref:`How We Work <gv-developer-workflow>`: an
+Added workflow rule 4.10 to :ref:`How We Work <tippy-gv-developer-workflow>`: an
 issue raised from a ponytail audit carries the ``ponytail`` label and the
 finding's grade, ``ponytail: must-fix``, ``ponytail: should-fix`` or
 ``ponytail: nice-to-have``, so audit findings can be filtered and triaged by

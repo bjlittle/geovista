@@ -56,7 +56,7 @@ This specification gives every one of them a section on a single page, and makes
 failure point at its section.
 
 The table above is where the design started, and is not kept current. The
-{ref}`repository checks page <gv-developer-checks>` is the inventory, and the gate of
+{ref}`repository checks page <tippy-gv-developer-checks>` is the inventory, and the gate of
 §3.4 fails whenever a check has no section there, so a new check
 needs no change here. The first added since is dependency ceilings, in
 `tests/test_dependency_ceilings.py` ({pull}`2729`).
