@@ -35,3 +35,9 @@ def test_lists(convert):
     result = npoints_by_idx(LONS, LATS, start_idx=0, end_idx=2, npts=5)
 
     np.testing.assert_array_equal(result, expected)
+
+
+def test_too_few_points_fail():
+    """A point count below its minimum is refused, as npoints refuses it."""
+    with pytest.raises(ValueError, match=r"at least 1 for 'npts'.*got 0\."):
+        npoints_by_idx([-10, 10], [20, 30], start_idx=0, end_idx=1, npts=0)

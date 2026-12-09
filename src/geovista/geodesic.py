@@ -201,9 +201,9 @@ class BBox:  # numpydoc ignore=PR01
         ellps : str, optional
             The ellipsoid for geodesic calculations. See
             :func:`pyproj.list.get_ellps_map`. Defaults to :data:`ELLIPSE`.
-        c : float, optional
-            The bounding-box face geometry will contain ``c**2`` cells.
-            Defaults to :data:`BBOX_C`.
+        c : int, optional
+            The bounding-box face geometry will contain ``c**2`` cells, so `c`
+            is at least 2. Defaults to :data:`BBOX_C`.
         triangulate : bool, optional
             Specify whether the bounding-box faces are triangulated. Defaults to
             ``False``.
@@ -216,13 +216,22 @@ class BBox:  # numpydoc ignore=PR01
             masked or NaN, or if a value is infinite. The bounding-box is refused
             before any of it is built. Also if only one of `xs` and `ys` is a
             ``pint`` quantity, or a quantity is not of the kind the axes of the
-            `crs` measure, such as an angle for a projected `crs`.
+            `crs` measure, such as an angle for a projected `crs`. Also if `c` is
+            less than 2.
 
         Notes
         -----
         .. versionadded:: 0.1.0
 
         """
+        # each edge of a face is drawn from the c - 1 points between its corners
+        if c < 2:
+            emsg = (
+                "Require at least 2 for 'c', the number of cells along each edge "
+                f"of a bounding-box face, got {c}."
+            )
+            raise ValueError(emsg)
+
         # the corners are counted and paired in order, whatever their shape
         xs, ys = map(np.ravel, _coordinates(xs, ys, crs))
         nx, ny = xs.size, ys.size
@@ -1300,7 +1309,8 @@ def npoints(
         `radians` is ``True``. Give `end_lon` as a quantity too.
     npts : int, optional
         The number of points to be returned, which may include the start-point
-        and/or the end-point, if required. Defaults to :data:`GEODESIC_NPTS`.
+        and/or the end-point, if required. At least 1, or 2 when both are
+        included. Defaults to :data:`GEODESIC_NPTS`.
     radians : bool, optional
         If ``True``, the start and end points are assumed to be in radians,
         otherwise degrees. Defaults to ``False``.
@@ -1319,6 +1329,12 @@ def npoints(
     tuple
         Tuple of longitude points and latitude points along the geodesic line
         between the start-point and the end-point.
+
+    Raises
+    ------
+    ValueError
+        If `npts` is less than 1, or less than 2 when both `include_start` and
+        `include_end` are ``True``.
 
     Notes
     -----
@@ -1353,6 +1369,16 @@ def npoints(
 
     if npts is None:
         npts = GEODESIC_NPTS
+
+    # one point can't be both the start-point and the end-point
+    minimum = 2 if include_start and include_end else 1
+    if npts < minimum:
+        both = ", as both the start-point and end-point are included"
+        emsg = (
+            f"Require at least {minimum} for 'npts'{both if minimum == 2 else ''}, "
+            f"got {npts}."
+        )
+        raise ValueError(emsg)
 
     if geod is None:
         geod = pyproj.Geod(ellps=ELLIPSE)
@@ -1417,7 +1443,8 @@ def npoints_by_idx(
         The index of the end-point.
     npts : int, optional
         The number of points to be returned, which may include the start-point
-        and/or the end-point, if required. Defaults to :data:`GEODESIC_NPTS`.
+        and/or the end-point, if required. At least 1, or 2 when both are
+        included. Defaults to :data:`GEODESIC_NPTS`.
     radians : bool, optional
         If ``True``, the `lons` and `lats` are assumed to be in radians,
         otherwise degrees. Defaults to ``False``.
@@ -1436,6 +1463,12 @@ def npoints_by_idx(
     tuple
         Tuple of longitude points and latitude points along the geodesic line
         between the start-point and the end-point.
+
+    Raises
+    ------
+    ValueError
+        If `npts` is less than 1, or less than 2 when both `include_start` and
+        `include_end` are ``True``.
 
     Notes
     -----
@@ -1498,9 +1531,9 @@ def panel(
     ellps : str, optional
         The ellipsoid for geodesic calculations. See :func:`pyproj.list.get_ellps_map`.
         Defaults to :data:`ELLIPSE`.
-    c : float, optional
-        The bounding-box face geometry will contain ``c**2`` cells. Defaults
-        to :data:`BBOX_C`.
+    c : int, optional
+        The bounding-box face geometry will contain ``c**2`` cells, so `c` is
+        at least 2. Defaults to :data:`BBOX_C`.
     triangulate : bool, optional
         Specify whether the panel bounding-box faces are triangulated. Defaults to
         ``False``.
@@ -1509,6 +1542,12 @@ def panel(
     -------
     BBox
         The bounding-box that encloses the required cubed-sphere panel.
+
+    Raises
+    ------
+    ValueError
+        If `name` is neither a panel name nor a panel index, or if `c` is less
+        than 2.
 
     Notes
     -----
@@ -1574,9 +1613,9 @@ def wedge(
     ellps : str, optional
         The ellipsoid for geodesic calculations. See :func:`pyproj.list.get_ellps_map`.
         Defaults to :data:`ELLIPSE`.
-    c : float, optional
-        The bounding-box face geometry will contain ``c**2`` cells. Defaults
-        to :data:`BBOX_C`.
+    c : int, optional
+        The bounding-box face geometry will contain ``c**2`` cells, so `c` is
+        at least 2. Defaults to :data:`BBOX_C`.
     triangulate : bool, optional
         Specify whether the wedge bounding-box faces are triangulated. Defaults to
         ``False``.
@@ -1590,7 +1629,7 @@ def wedge(
     ------
     ValueError
         If `lon1` or `lon2` is masked or NaN, or infinite, or they are equal or 180
-        degrees or more apart.
+        degrees or more apart. Also if `c` is less than 2.
 
     Notes
     -----

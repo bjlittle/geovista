@@ -173,3 +173,10 @@ def test_radius_is_gone():
     """Test the radius keyword is refused."""
     with pytest.raises(TypeError, match="radius"):
         line([0, 10], [0, 10], radius=2.0)
+
+
+@pytest.mark.parametrize("npts", [0, -1])
+def test_too_few_points_fail(npts):
+    """A point count below its minimum is refused, as npoints refuses it."""
+    with pytest.raises(ValueError, match=rf"at least 1 for 'npts'.*got {npts}\."):
+        line([-10, 10], [20, 30], npts=npts)

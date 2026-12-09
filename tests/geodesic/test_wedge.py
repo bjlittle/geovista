@@ -82,3 +82,9 @@ def test_refuses_a_missing_longitude_first():
     )
     with pytest.raises(ValueError, match=emsg):
         wedge(np.ma.masked_array(10.0, mask=True), 10.0)
+
+
+def test_c_too_small_fail():
+    """A wedge refuses a c too small when it is made, before its mesh is read."""
+    with pytest.raises(ValueError, match=r"at least 2 for 'c'.*got 1\."):
+        wedge(0.0, 90.0, c=1)
