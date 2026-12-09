@@ -1,0 +1,10 @@
+A specification can now draw a `Mermaid <https://mermaid.js.org/>`__ diagram
+beside its prose, as docs spec §3.9 sets out, and five do: the states of an
+open item and of a Verification row, how a projected scene is cut once and
+mapped many times, how a mesh's globe is read, and how the records a
+specification keeps refer to each other. Every diagram drawn with the
+``mermaid`` directive now shares the roadmap diagrams' look, light on a white
+ground in either theme and at its own size, and the conventions test holds a
+specification's diagrams to alt text and a caption. A screen reader reads
+that alt text as the diagram's description, which sphinxcontrib-mermaid would
+otherwise leave out of the page. (:user:`claude`)

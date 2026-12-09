@@ -125,16 +125,8 @@ inheritance relationship between its environments:
 .. mermaid::
    :align: center
    :caption: Environment Hierarchy for :guilabel:`&d&e&f&a&u&l&t` Solve-Group
+   :config: {"theme": "base", "themeVariables": {"lineColor": "#F8B229", "nodeBorder": "#2569E9", "primaryColor": "#DCE7FC", "secondaryColor": "#F4DDFF"}, "flowchart": {"useMaxWidth": false}}
 
-   ---
-   config:
-      theme: base
-      themeVariables:
-         lineColor: "#F8B229"
-         nodeBorder: "#2569E9"
-         primaryColor: "#DCE7FC"
-         secondaryColor: "#F4DDFF"
-   ---
    graph LR
       default(["`**default**`"])
       devs(["`**devs**`"])
@@ -211,16 +203,8 @@ inheritance relationship between its environments:
 .. mermaid::
    :align: center
    :caption: Environment Hierarchy for :guilabel:`&p&y&3&x&x` Solve-Group
+   :config: {"theme": "base", "themeVariables": {"lineColor": "#F8B229", "nodeBorder": "#2569E9", "primaryColor": "#DCE7FC", "secondaryColor": "#F4DDFF"}, "flowchart": {"useMaxWidth": false}}
 
-   ---
-   config:
-      theme: base
-      themeVariables:
-         lineColor: "#F8B229"
-         nodeBorder: "#2569E9"
-         primaryColor: "#DCE7FC"
-         secondaryColor: "#F4DDFF"
-   ---
    graph LR
       py3xx(["`**py3xx**`"])
       devs(["`**devs-py3xx**`"])
@@ -716,7 +700,7 @@ latest available package updates within the ``PyPI`` ecosystem.
 
 Every requirement also carries a floor, as in ``numpy >=2.2.6,<2.6``, equal to the
 floor of its ``pixi`` declaration, which the
-:ref:`Dependency Floors <gv-developer-checks-dependency-floors>` check holds
+:ref:`Dependency Floors <tippy-gv-developer-checks-dependency-floors>` check holds
 (floors spec §4.4). A floor moves on both sides in one commit, followed by
 ``pixi lock``. Lowering one also needs ``pixi update --environment floors
 <package>``, since ``pixi lock`` keeps the version already locked.

@@ -106,7 +106,7 @@ you wanted. Predict the tag from the date and `main`, then bake it into `DATA_VE
 `tests/docs` covers what no other Python test reaches: a headless chromium driven
 over a built site with playwright for the theme chrome — sidebar toggles, dialogs,
 carousel, tooltips — the sphinx configuration read off the built HTML or a
-throwaway in-process build, and the off-site assets no page may load (#2559).
+throwaway in-process build, and the off-site assets no page may load (#2559). `goto` aborts the sidebar's shields.io badge, which `load` would wait on (#3070).
 
 ```bash
 pixi run -e geovista tests-docs-browser-install   # one-off, fetches chromium
@@ -185,7 +185,7 @@ that some card lies wholly inside the clipping rect, or the test is vacuous.
 
 ⚠️ **Parse HTML and Markdown, never pattern-match them.** Quoting, attribute order and
 containers vanish once rendered, so a regex gate is walked past unseen (#2559, #2759):
-use `html.parser.HTMLParser`, and `markdown_it.MarkdownIt("commonmark")` for Markdown.
+use `html.parser.HTMLParser`, and `markdown_it.MarkdownIt("commonmark")` for Markdown. Gate what a page renders on its build: a source pattern missed a role's rarer spellings and tripped on literal blocks (#3077).
 
 ## ⚠️ Meta-Instruction: Auto-Update Rule
 

@@ -56,7 +56,7 @@ This specification gives every one of them a section on a single page, and makes
 failure point at its section.
 
 The table above is where the design started, and is not kept current. The
-{ref}`repository checks page <gv-developer-checks>` is the inventory, and the gate of
+{ref}`repository checks page <tippy-gv-developer-checks>` is the inventory, and the gate of
 §3.4 fails whenever a check has no section there, so a new check
 needs no change here. The first added since is dependency ceilings, in
 `tests/test_dependency_ceilings.py` ({pull}`2729`).
@@ -159,9 +159,9 @@ breadcrumb. It also covers a module's tests of its own helpers, which is right, 
 fault there is a fault in the check.
 
 The two scripts print the breadcrumb themselves, built from the same text. That text is
-defined once, in a module that needs nothing beyond the standard library, because
-`ci-changelog.yml` runs `changelog.py` from `.github/scripts` with only `click` and
-`towncrier` installed. `tests/conftest.py` and the scripts load it by path, as
+defined once, in a module that needs nothing beyond the standard library, so that
+loading it adds nothing to what `changelog.py` needs, which is `click` and `towncrier`
+alone. `tests/conftest.py` and the scripts load it by path, as
 `check_status_references.py` already loads `tests/test_spec_conventions.py`.
 
 A script prints the breadcrumb only for a finding, a rule the pull request breaks. A

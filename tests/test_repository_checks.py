@@ -76,7 +76,7 @@ def test_breadcrumb_names_the_section(breadcrumb):
 
 
 def test_breadcrumb_needs_no_dependency():
-    """The changelog workflow runs its script with "click" and "towncrier" alone."""
+    """The breadcrumb imports nothing that "changelog.py" does not already need."""
     tree = ast.parse(BREADCRUMB.read_text(encoding="utf-8"))
     imported = {
         alias.name.partition(".")[0]
@@ -128,8 +128,9 @@ NAME = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 #: The label of a check's section, and of its tooltip.
 LABEL = re.compile(r"^\.\. _(?P<tippy>tippy-)?gv-developer-checks-(?P<name>[^:]+):$")
 
-#: The target of a row's cross-reference to a check's section.
-ROW = re.compile(r":ref:`[^`<]*<gv-developer-checks-(?P<name>[^>]+)>`")
+#: The target of a row's cross-reference to a check's section, by either of its
+#: labels. The Tooltip References check holds rows to the "tippy-gv-" one.
+ROW = re.compile(r":ref:`[^`<]*<(?:tippy-)?gv-developer-checks-(?P<name>[^>]+)>`")
 
 #: How a check's module declares it.
 CONSTANT = "CHECK"

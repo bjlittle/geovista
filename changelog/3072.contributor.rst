@@ -1,0 +1,4 @@
+The documentation's browser tests no longer fetch the version badge in each
+page's sidebar from shields.io. A test opens a page once everything on it has
+loaded, badge included, so a slow shields.io was timing out tests on pages
+that never look at it. (:user:`claude`)

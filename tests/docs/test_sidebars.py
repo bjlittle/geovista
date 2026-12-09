@@ -26,6 +26,7 @@ from ._theme import (
     press_visible,
     sidebar_offset,
 )
+from .conftest import BADGE
 
 pytestmark = pytest.mark.browser
 
@@ -34,6 +35,9 @@ NARROW_WIDTHS = [390, 600, 800, 900]
 
 #: Viewports wide enough that the primary sidebar collapses in place.
 WIDE_WIDTHS = [1000, 1200, 1600]
+
+#: A badge as shields.io would serve it, 20 pixels wide once loaded.
+SERVED_BADGE = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"/>'
 
 
 @pytest.mark.parametrize("width", NARROW_WIDTHS)
@@ -151,3 +155,34 @@ def test_wide_breakpoint_is_the_theme_breakpoint(goto):
     wide = goto(WIDE + 1)
     assert click_visible(wide, ".primary-toggle"), "no visible primary toggle"
     assert not dialog(wide, PRIMARY_MODAL)["open"], "above the breakpoint is a dialog"
+
+
+def test_the_version_badge_is_never_fetched(goto):
+    """Confirm a page opens without waiting on the sidebar's version badge.
+
+    The badge is the only remote image a page loads, from ``img.shields.io``, and
+    pages open on ``load``, which waits for every image, so a slow shields.io
+    timed out the tests on pages they don't even look at (#3070). A badge that
+    shields.io failed to serve has no width either, so the page is reloaded with
+    a working badge served from a context route. The fixture's abort is a page
+    route, which takes precedence, so the badge loads only if the abort is gone.
+
+    """
+    page = goto(WIDE_WIDTHS[0])
+    served = []
+
+    def serve(route) -> None:
+        served.append(route.request.url)
+        route.fulfill(content_type="image/svg+xml", body=SERVED_BADGE)
+
+    page.context.route(BADGE, serve)
+    page.reload(wait_until="load")
+    widths = page.evaluate(
+        "[...document.images]"
+        ".filter(image => image.src.startsWith('https://img.shields.io/'))"
+        ".map(image => image.naturalWidth)"
+    )
+
+    assert widths, "no shields.io badge found, so nothing was checked"
+    assert not served, "the badge was requested past the fixture's abort"
+    assert widths == [0] * len(widths), "the badge was fetched"

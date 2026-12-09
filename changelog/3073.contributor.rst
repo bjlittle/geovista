@@ -1,0 +1,4 @@
+Every GitHub Actions workflow now grants no permissions at the top level, and
+each job asks for only what it needs. Four workflows had granted write
+permissions to every job, which SPEC 8 and the OpenSSF Scorecard advise
+against. (:user:`claude`)

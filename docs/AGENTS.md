@@ -55,6 +55,9 @@ Key extensions configured in `src/conf.py`:
 | `sphinx_llms_txt` | LLM-friendly text output |
 | `pyvista.ext.plot_directive` / `.viewer_directive` | 3D plots in docstrings; interactive viewer |
 
+⚠️ **`mermaid_config` goes before every diagram without a `:config:`, as front matter**, and
+Mermaid reads only the first, so a body opening `---` draws nothing or loses its settings, which no build warns of but `tests/docs/test_rendered_diagrams.py` fails on: give
+settings as `:config:`, a title as `:title:`. A spec's diagram has `:alt:` and `:caption:` (docs spec §3.9); sphinxcontrib-mermaid drops `:alt:` from the HTML, so `_ext/diagram_descriptions.py` writes it in as `accDescr`.
 ⚠️ **A new `intersphinx_mapping` entry needs a vendored inventory.** Add the URL to
 `INTERSPHINX_URLS` in `src/conf.py` — the single source of truth, read by
 `.github/scripts/inventories.py` — then `pixi run -e docs fetch-inventories` and commit
@@ -71,7 +74,6 @@ bundle, so #2559 swapped it for SVGs under `_static/icons/`, gated by `test_asse
 scenes dominate it, as trame inlines textures as raw RGB and points as float64, so
 `_ext/scene_footprint.py` shrinks them at `build-finished` (#2960); #2963 retires its texture half.
 Measure with every `plot_*` on, as RTD builds, and `du` the output: `html-noplot` has no scenes.
-
 ⚠️ **`tippy_skip_urls` matches the raw `href`, which comes in two shapes.**
 `re.match` sees the href as written: bare between sibling pages (`clouds.html`)
 and directory-prefixed from anywhere else (`../generated/gallery/domain/clouds.html`),
@@ -79,7 +81,6 @@ so a pattern for one shape silently matches nothing from the other, unwarned. It
 sibling `tippy_skip_anchor_classes` *replaces* the defaults
 `headerlink`/`sd-stretched-link` rather than extending them, and applies in the
 browser, so dropping one leaves the build unchanged. `test_tooltips.py` gates both.
-
 ⚠️ **Nothing type-checks `src/_ext`:** the `mypy` hook is `pass_filenames: false`, so it
 only sees `[tool.mypy] files = ["src/geovista"]`, and `numpydoc-validation` is
 `files: "^src/"` — #2551 found `PATTERN: re.Match` and a `-> None` `setup()` returning a
@@ -89,15 +90,14 @@ dict. That `setup()` must also return `parallel_read_safe` and `parallel_write_s
 ⚠️ **Declared safety proves nothing**: under RTD's `--jobs`, `sphinx-tippy` lost the tips
 of pages a worker wrote and the merged reads reordered `viewcode` and `env.all_docs`, all
 unwarned. `src/_ext/parallel_build.py` restores parity; diff a `--jobs` build with a serial one.
-
 ⚠️ **`sphinx-llms-txt` concatenates `_sources/*` verbatim** — page *source*, so
 `llms-full.txt` carries `.. readingtime::` rather than the banner, and no
 directive output can appear there. Check rendering with the `text` builder.
 
 ## Conventions
 
-Pages are reStructuredText, tutorials notebooks; cross-reference with roles (`:ref:`),
-keep substitutions in `src/common.txt`, and title by `documentation.rst`'s Title Style.
+Pages are reStructuredText, tutorials notebooks; keep substitutions in `src/common.txt`, title by `documentation.rst`'s Title Style,
+and cross-reference a `tippy-gv-` label, never a bare `gv-` one, whose tooltip `tippy_skip_urls` drops (`tests/docs/test_tooltip_references.py`).
 
 ### Do Not Edit (Generated)
 
@@ -196,4 +196,4 @@ Tooltips) and `testing.rst` (:fa:`window-maximize` Browser Tests), which documen
 
 ---
 
-**Last Updated**: 20 November 2026
+**Last Updated**: 7 December 2026

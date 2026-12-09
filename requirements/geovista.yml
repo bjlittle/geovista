@@ -47,6 +47,7 @@ dependencies:
 - python 3.14.*
 - python >=3.13
 - codecov >=2.1.13,<3
+- coverage >=7.17.5,<8
 - markdown-it-py >=3.0.0,<5
 - pytest >=8.4.0,<10
 - pytest-codspeed >=5.0.4,<6

@@ -24,8 +24,8 @@ exception sits inside the rule it narrows, with its own reason. Cite a rule by
 its section and number, as `workflow rule 2.4`.
 
 Rules that a check enforces are on the
-{ref}`Repository Checks <gv-developer-checks>` page instead, and the conventions
-of the design specifications are on the {ref}`Specifications <gv-developer-specs>`
+{ref}`Repository Checks <tippy-gv-developer-checks>` page instead, and the conventions
+of the design specifications are on the {ref}`Specifications <tippy-gv-developer-specs>`
 page, which these rules link to where they meet.
 
 ## 1. Before You Start
@@ -207,7 +207,7 @@ holds in changelog fragments too.
 
 🤝 Agreed (2026-10-23, {user}`bjlittle`, {pull}`2712`)
 
-The {ref}`title style <gv-developer-documentation-title-style>` applies to every
+The {ref}`title style <tippy-gv-developer-documentation-title-style>` applies to every
 hand-written title.
 
 ### 3.5 👥 Show a Scene With a Render

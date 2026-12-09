@@ -1,0 +1,4 @@
+A new repository check fails when a GitHub Actions workflow grants a permission
+at its top level, rather than to the jobs that need it, or leaves its top-level
+permissions out. Its section on the repository checks page says how to fix it.
+(:user:`claude`)
