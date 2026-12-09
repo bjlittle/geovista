@@ -1,0 +1,10 @@
+Fixed a point count below its minimum failing inside ``pyproj`` with an error
+that didn't name it. :class:`geovista.geodesic.BBox`,
+:func:`geovista.geodesic.panel` and :func:`geovista.geodesic.wedge` now raise a
+:class:`ValueError` for a ``c`` below 2, and :func:`geovista.geodesic.npoints`,
+:func:`geovista.geodesic.npoints_by_idx` and :func:`geovista.geodesic.line` for
+an ``npts`` below 1, or below 2 when both the start and end points are
+included. :func:`~geovista.geodesic.panel` and
+:func:`~geovista.geodesic.wedge` refuse it when called, where before the
+failure waited until the mesh was first read. Fuzzing with Atheris found it.
+(:user:`claude`)
