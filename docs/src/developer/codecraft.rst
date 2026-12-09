@@ -70,7 +70,7 @@ and ``semver`` (default) for our ``pixi`` package dependencies.
 
     ``dependabot`` never updates the ``pixi`` package version pins, so when it
     raises a ``pip`` ceiling above the matching ``pixi`` one, the
-    :ref:`Dependency Ceilings <gv-developer-checks-dependency-ceilings>` check
+    :ref:`Dependency Ceilings <tippy-gv-developer-checks-dependency-ceilings>` check
     fails on its automated ``chore`` :fa:`code-pull-request` ``pull-request``.
 
     Raise the ``pixi`` ceiling on that same :fa:`code-pull-request`
@@ -79,7 +79,7 @@ and ``semver`` (default) for our ``pixi`` package dependencies.
 
     ``dependabot`` can also move a ``pip`` floor, as its grouped bump in
     :pull:`2219` did. The
-    :ref:`Dependency Floors <gv-developer-checks-dependency-floors>` check then
+    :ref:`Dependency Floors <tippy-gv-developer-checks-dependency-floors>` check then
     fails on that :fa:`code-pull-request` ``pull-request``, and the floor is put
     back there, to match its ``pixi`` floor.
 

@@ -1,0 +1,5 @@
+Every cross-reference in the documentation and the changelog now names the
+``tippy-gv-`` label of its target, so each link shows a tooltip. A new
+:ref:`Tooltip References <tippy-gv-developer-checks-tooltip-references>`
+check fails on any reference to a bare ``gv-`` label, whose tooltip the
+documentation skips. (:user:`claude`)

@@ -97,7 +97,7 @@ directive output can appear there. Check rendering with the `text` builder.
 ## Conventions
 
 Pages are reStructuredText, tutorials notebooks; keep substitutions in `src/common.txt`, title by `documentation.rst`'s Title Style,
-and cross-reference a `tippy-gv-` label, never a bare `gv-` one, whose tooltip `tippy_skip_urls` drops (changelog fragments too).
+and cross-reference a `tippy-gv-` label, never a bare `gv-` one, whose tooltip `tippy_skip_urls` drops (`tests/docs/test_tooltip_references.py`).
 
 ### Do Not Edit (Generated)
 

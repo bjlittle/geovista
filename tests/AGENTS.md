@@ -185,7 +185,7 @@ that some card lies wholly inside the clipping rect, or the test is vacuous.
 
 ⚠️ **Parse HTML and Markdown, never pattern-match them.** Quoting, attribute order and
 containers vanish once rendered, so a regex gate is walked past unseen (#2559, #2759):
-use `html.parser.HTMLParser`, and `markdown_it.MarkdownIt("commonmark")` for Markdown.
+use `html.parser.HTMLParser`, and `markdown_it.MarkdownIt("commonmark")` for Markdown. Gate what a page renders on its build: a source pattern missed a role's rarer spellings and tripped on literal blocks (#3077).
 
 ## ⚠️ Meta-Instruction: Auto-Update Rule
 
