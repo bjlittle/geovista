@@ -665,13 +665,21 @@ the anchor of a URL written out in full, such as the one at the end of each
 check's failure message.
 
 **What enforces it:** :bash:`tests/docs/test_tooltip_references.py`, which
-reads every page under :bash:`docs/src`, every fragment under
-:bash:`changelog` and every module under :bash:`src` as text. It needs
-neither ``sphinx`` nor a build, so it runs in every run of the unit tests and
-never skips.
+reads the links of a documentation build. A pattern over the sources would
+miss a reference written in a rarer form, such as a MyST role with two
+backticks or a label in upper case, and would trip on an example in a literal
+block, which renders no link. Each cross-reference is held to the conditions
+``sphinx-tippy`` applies: it sits in a page's article, and carries no class
+the extension skips, as a card's link does. It needs a build, so it skips
+without one. It runs in the :guilabel:`test docs chrome` job of
+``ci-tests-docs.yml``, and locally with ``pixi run -e geovista`` once the
+documentation is built.
 
-**When it fails:** The message names the file, line and label of each
-reference to a bare ``gv-`` label. Put ``tippy-`` in front of each label.
+**When it fails:** The message names the page and the ``href`` of each link
+to a bare ``gv-`` label. Find the reference by its label in the page's
+source, and put ``tippy-`` in front of the label. A link on the changelog page
+comes from a fragment, and one on an API page from a docstring. The check also
+fails when it finds no cross-reference at all, as a build it could not read.
 
 **Declaring an exception:** None.
 
