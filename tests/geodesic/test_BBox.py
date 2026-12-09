@@ -393,3 +393,23 @@ def test_radius_is_gone():
     """Test the radius keyword is refused."""
     with pytest.raises(TypeError, match="radius"):
         panel("africa").boundary(radius=2.0)
+
+
+@pytest.mark.parametrize("c", [1, 0, -1])
+def test_c_too_small_fail(c):
+    """A bounding-box with fewer than 2 cells along an edge is refused."""
+    with pytest.raises(ValueError, match=rf"at least 2 for 'c'.*got {c}\."):
+        BBox([0, 10, 10, 0], [0, 0, 10, 10], c=c)
+
+
+def test_c_minimum():
+    """A bounding-box with 2 cells along an edge is built."""
+    bbox = BBox([0, 10, 10, 0], [0, 0, 10, 10], c=2)
+
+    assert bbox.mesh.n_cells > 0
+
+
+def test_panel_c_too_small_fail():
+    """A panel refuses a c too small when it is made, before its mesh is read."""
+    with pytest.raises(ValueError, match=r"at least 2 for 'c'.*got 1\."):
+        panel("africa", c=1)
