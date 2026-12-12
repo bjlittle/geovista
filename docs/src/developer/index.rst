@@ -73,6 +73,17 @@ clarify the various steps involved in how to contribute to ``geovista``.
 
         Packaging guidelines.
 
+    .. grid-item-card:: Property Tests and Fuzzing
+        :class-title: custom-title
+        :class-body: custom-body
+        :link: gv-developer-fuzzing
+        :link-type: ref
+        :img-top: ../_static/images/icons/fuzzing.svg
+        :class-img-top: dark-light
+        :class-card: sd-rounded-3
+
+        Property tests and fuzzing.
+
     .. grid-item-card:: Repository Checks
         :class-title: custom-title
         :class-body: custom-body
@@ -115,6 +126,7 @@ clarify the various steps involved in how to contribute to ``geovista``.
     documentation
     packaging
     testing
+    fuzzing
     checks
     codecraft
     specs/index

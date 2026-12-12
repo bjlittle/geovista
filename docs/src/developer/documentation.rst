@@ -1149,11 +1149,12 @@ e.g.,
 .. comment
 
    ⚠️ the works this page cites, kept out of the community publications list
-   on the "About" page by the "internal" keyword in "docs/src/refs.bib"
+   on the "About" page by the "internal" keyword in "docs/src/refs.bib", and
+   filtered to this page's citations, as other pages cite "internal" works too
 
 
 .. bibliography::
-   :filter: keywords % "internal"
+   :filter: docname in docnames
 
 
 .. comment
