@@ -25,8 +25,9 @@ ROOT = HERE.parents[1]
 #: The modules of this directory that hold no property.
 NOT_PROPERTIES = ("test_checks.py", "test_strategies.py", "test_suite.py")
 
-#: The targets of the properties, by the module that holds them (fuzz spec §2
-#: decision 8). ``crs.from_wkt`` is left out, as PROJ's parser is fuzzed elsewhere.
+#: The targets of the properties, by the module that holds them
+#: (fuzz spec §2 decision 8). ``crs.from_wkt`` is left out, as PROJ's parser is
+#: fuzzed elsewhere.
 TARGETS: dict[str, tuple[str, ...]] = {
     "test_bridge.py": ("from_points", "from_1d", "from_2d", "from_unstructured"),
     "test_geodesic.py": ("bbox", "panel", "wedge", "npoints", "npoints_by_idx", "line"),

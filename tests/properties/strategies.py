@@ -5,8 +5,9 @@
 
 """The coordinate strategies every property draws from (fuzz spec §4.2).
 
-Each mixes Hypothesis's floats with special values, which it draws on purpose (fuzz
-spec §2 decision 4), and lists them first, so that a failure shrinks towards one.
+Each mixes Hypothesis's floats with special values, which it draws on purpose
+(fuzz spec §2 decision 4), and lists them first, so that a failure shrinks towards
+one.
 
 """
 
