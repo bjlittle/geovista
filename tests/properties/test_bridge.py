@@ -110,7 +110,7 @@ def _any_2d(draw: st.DrawFn) -> tuple[np.ndarray, np.ndarray]:
 
 @st.composite
 def _any_unstructured(draw: st.DrawFn) -> tuple[list[float], list[float], np.ndarray]:
-    """Draw any points, and any connectivity of them.
+    """Draw any connectivity, of valid points or of any coordinates.
 
     Parameters
     ----------
@@ -124,7 +124,7 @@ def _any_unstructured(draw: st.DrawFn) -> tuple[list[float], list[float], np.nda
         to one past the points.
 
     """
-    xs, ys = draw(_any(8)), draw(_any(8))
+    xs, ys = draw(st.one_of(positions(0, 8), st.tuples(_any(8), _any(8))))
     k = max(len(xs), len(ys))
     faces, vertices = draw(st.integers(0, 4)), draw(st.integers(2, 5))
     size = faces * vertices
