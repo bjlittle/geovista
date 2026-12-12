@@ -581,6 +581,35 @@ class Transform:  # numpydoc ignore=PR01
             raise ValueError(emsg)
 
     @staticmethod
+    def _verify_indices(connectivity: np.ndarray, n_points: int) -> None:
+        """Ensure each index of the connectivity names one of the points.
+
+        An index that names no point would have VTK read beyond the points (#3088).
+
+        Parameters
+        ----------
+        connectivity : ndarray
+            The connectivity, once its start index is applied. A masked index is
+            no vertex, and is left aside.
+        n_points : int
+            The number of points given.
+
+        Notes
+        -----
+        .. versionadded:: 0.6.0
+
+        """
+        indices = np.ma.compressed(connectivity)
+        outside = (indices < 0) | (indices >= n_points)
+        if np.any(outside):
+            emsg = (
+                "Require each connectivity index to name one of the "
+                f"{n_points:,d} points given, from 0 to {n_points - 1:,d}, got "
+                f"'{indices[outside][0]}'."
+            )
+            raise ValueError(emsg)
+
+    @staticmethod
     def _verify_connectivity(connectivity: Shape) -> None:
         """Ensure compatible 2D connectivity.
 
@@ -1724,7 +1753,8 @@ class Transform:  # numpydoc ignore=PR01
             to determine the connectivity. Also, note that masked connectivity
             may be used to define a mesh consisting of different shaped faces. A
             face that is left with fewer than three vertices is dropped, with a
-            warning.
+            warning. Each index that is not masked must name one of the points
+            given, once `start_index` is applied, or ``ValueError`` is raised.
         data : ArrayLike, optional
             Data to be optionally attached to the mesh face or nodes. Should any
             face be dropped, data with a value for each face of the `connectivity`
@@ -1954,6 +1984,8 @@ class Transform:  # numpydoc ignore=PR01
 
             if base:
                 connectivity_array -= base
+
+        cls._verify_indices(connectivity_array, xs.size)
 
         # the faces given that are still in the mesh
         n_given = connectivity_array.shape[0]

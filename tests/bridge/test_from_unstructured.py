@@ -428,3 +428,39 @@ def test_masked_connectivity_must_be_2d():
         _ = Transform.from_unstructured(
             [0.0, 10.0, 10.0, 0.0], [0.0, 0.0, 10.0, 10.0], connectivity=connectivity
         )
+
+
+@pytest.mark.parametrize(
+    ("connectivity", "start_index", "index"),
+    [
+        ([[0, 1, 5]], None, 5),
+        ([[0, 1, 3]], None, 3),
+        ([[0, 1, 10**8]], None, 10**8),
+        ([[0, 1, 2]], 1, -1),
+    ],
+    ids=["past", "one-past", "far-past", "below-start"],
+)
+def test_index_that_names_no_point_refused(connectivity, start_index, index):
+    """An index that names no point is refused before VTK reads past them (#3088)."""
+    emsg = (
+        r"Require each connectivity index to name one of the 3 points given, from 0 "
+        rf"to 2, got '{index}'\."
+    )
+    with pytest.raises(ValueError, match=emsg):
+        _ = Transform.from_unstructured(
+            [0.0, 10.0, 20.0],
+            [0.0, 10.0, 0.0],
+            connectivity=connectivity,
+            start_index=start_index,
+        )
+
+
+def test_masked_index_that_names_no_point_ignored():
+    """A masked index is no vertex, so it need not name a point."""
+    connectivity = np.ma.masked_array([[0, 1, 2, 9]], mask=[[0, 0, 0, 1]])
+
+    mesh = Transform.from_unstructured(
+        [0.0, 10.0, 20.0], [0.0, 10.0, 0.0], connectivity=connectivity
+    )
+
+    np.testing.assert_array_equal(mesh.faces, [3, 0, 1, 2])
