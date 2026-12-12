@@ -1,0 +1,8 @@
+Added the :doc:`property tests and fuzzing specification
+</developer/specs/2026-12-12-fuzzing-design>`. Hypothesis property tests of the
+``bridge`` constructors and the ``geodesic`` entry points check what each call
+returns as well as what it raises, and run with the unit tests on every pull
+request, as ``pyvista`` runs Hypothesis. Atheris fuzzes the same tests each
+week, and a failure opens an issue that shows its smallest example. A page of
+the developer guide explains both. Three roadmap rows build it, the last
+refusing a latitude beyond ±90°. (:user:`claude`)
