@@ -63,7 +63,7 @@ def test_positions_refused(lons, lats, match):
 
 
 @pytest.mark.parametrize("name", ["start_idx", "end_idx"])
-@pytest.mark.parametrize("idx", [0.0, "0", True, None])
+@pytest.mark.parametrize("idx", [0.0, "0", True, np.True_, None])
 def test_index_not_an_integer_refused(name, idx):
     """An index that is not an integer, a bool among them, is refused (#3086)."""
     kwargs = {"start_idx": 0, "end_idx": 1, name: idx}
@@ -90,14 +90,18 @@ def test_index_out_of_range_refused(lons, start_idx, end_idx, name, idx):
 
 
 def test_index_kinds_accepted():
-    """A NumPy integer and a negative index read the positions a plain one does."""
+    """A NumPy integer, a 0-d array and a negative index read what a plain one does."""
     expected = npoints_by_idx([0, 10], [0, 10], start_idx=0, end_idx=1, npts=3)
 
     numpy = npoints_by_idx(
         [0, 10], [0, 10], start_idx=np.int64(0), end_idx=np.int64(1), npts=3
     )
+    array = npoints_by_idx(
+        [0, 10], [0, 10], start_idx=np.array(0), end_idx=np.array(1), npts=3
+    )
     negative = npoints_by_idx([0, 10], [0, 10], start_idx=-2, end_idx=-1, npts=3)
 
     np.testing.assert_array_equal(numpy, expected)
+    np.testing.assert_array_equal(array, expected)
     np.testing.assert_array_equal(negative, expected)
     assert len(expected[0]) == 3

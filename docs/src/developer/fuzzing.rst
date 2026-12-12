@@ -100,8 +100,8 @@ module of ``geovista`` they cover. Each target, such as ``geodesic.npoints``, ha
 two (fuzz spec §2 decision 1):
 
 - ``test_<target>_any_input``: given any input, the call returns or refuses it with
-  ``ValueError`` or ``TypeError``. Any other exception fails, as does a warning that
-  ``geovista`` does not document for the input.
+  ``ValueError`` or ``TypeError``. Any other exception fails, as does any warning
+  that is not one of ``geovista``'s own.
 - ``test_<target>_valid_input``: given a valid input, the call returns, and its
   result meets a condition, such as having no NaN point.
 

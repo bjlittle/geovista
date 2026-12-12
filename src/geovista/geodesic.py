@@ -13,6 +13,7 @@ Notes
 
 from __future__ import annotations
 
+import operator
 from typing import TYPE_CHECKING
 import warnings
 
@@ -1512,16 +1513,16 @@ def npoints_by_idx(
         )
         raise ValueError(emsg)
 
-    # read as objects, since a caller may pass anything despite the annotation
-    indices: tuple[tuple[str, object], ...] = (
-        ("start_idx", start_idx),
-        ("end_idx", end_idx),
-    )
-    for name, idx in indices:
-        if isinstance(idx, bool) or not isinstance(idx, (int, np.integer)):
+    for name, idx in (("start_idx", start_idx), ("end_idx", end_idx)):
+        # numpy indexes with an integer, a 0-d integer array included, but no bool
+        try:
+            position = None if isinstance(idx, bool) else operator.index(idx)
+        except TypeError:
+            position = None
+        if position is None:
             emsg = f"{name} must be an integer, got {idx!r}."
             raise TypeError(emsg)
-        if not -n_lons <= idx < n_lons:
+        if not -n_lons <= position < n_lons:
             emsg = (
                 f"Require {name} to index one of the {n_lons} positions given, "
                 f"got {idx}."
