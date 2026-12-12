@@ -15,7 +15,14 @@ from hypothesis import find, given, settings
 import numpy as np
 import pytest
 
-from .strategies import COUNT_MAX, coordinates, counts, latitudes, longitudes
+from .strategies import (
+    COUNT_MAX,
+    coordinates,
+    counts,
+    latitudes,
+    longitudes,
+    positions,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -122,3 +129,12 @@ def test_counts_cross_each_minimum():
 def test_counts_from_a_minimum(n):
     """counts(minimum) draws from the minimum to COUNT_MAX."""
     assert 2 <= n <= COUNT_MAX
+
+
+@given(positions(2, 5))
+def test_positions(lonlats):
+    """positions() draws as many valid longitudes as latitudes, within its sizes."""
+    lons, lats = lonlats
+    assert 2 <= len(lons) == len(lats) <= 5
+    assert all(math.isfinite(lon) and abs(lon) <= 360 for lon in lons)
+    assert all(math.isfinite(lat) and abs(lat) <= 90 for lat in lats)

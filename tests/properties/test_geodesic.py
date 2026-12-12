@@ -22,7 +22,7 @@ from geovista import geodesic
 from geovista.common import from_cartesian, wrap
 
 from .checks import no_nan, returns, returns_or_refuses
-from .strategies import coordinates, counts, latitudes, longitudes
+from .strategies import coordinates, counts, latitudes, longitudes, positions
 
 #: Any number of coordinates, as any input.
 ANY_COORDINATES = st.lists(coordinates(), max_size=6)
@@ -48,33 +48,6 @@ def _minimum(include_start: bool, include_end: bool) -> int:  # noqa: FBT001
 
     """
     return 2 if include_start and include_end else 1
-
-
-@st.composite
-def _lonlats(
-    draw: st.DrawFn, min_size: int = 1, max_size: int = 6
-) -> tuple[list[float], list[float]]:
-    """Draw valid longitudes and latitudes of one length.
-
-    Parameters
-    ----------
-    draw : DrawFn
-        Hypothesis's draw.
-    min_size : int, default=1
-        The fewest positions.
-    max_size : int, default=6
-        The most positions.
-
-    Returns
-    -------
-    tuple of list
-        The longitudes and the latitudes.
-
-    """
-    n = draw(st.integers(min_size, max_size))
-    lons = draw(st.lists(longitudes(), min_size=n, max_size=n))
-    lats = draw(st.lists(latitudes(), min_size=n, max_size=n))
-    return lons, lats
 
 
 @st.composite
@@ -114,7 +87,7 @@ def _by_idx(draw: st.DrawFn) -> tuple[list[float], list[float], int, int]:
         The longitudes, the latitudes, and the start and end indices.
 
     """
-    lons, lats = draw(_lonlats())
+    lons, lats = draw(positions())
     n = len(lons)
     return lons, lats, draw(st.integers(-n, n - 1)), draw(st.integers(-n, n - 1))
 
@@ -140,7 +113,7 @@ def _not_one_point(lonlats: tuple[list[float], list[float]]) -> bool:
 
 
 #: The valid corners of a bounding-box.
-CORNERS = _lonlats(4, 4)
+CORNERS = positions(4, 4)
 
 #: The valid names of a panel.
 PANELS = st.sampled_from([*geodesic.PANEL_NAMES, *range(geodesic.N_PANELS)])
@@ -155,7 +128,7 @@ ENDS = st.tuples(longitudes(), latitudes(), longitudes(), latitudes())
 BY_IDX = _by_idx()
 
 #: The valid positions of a line.
-LINES = _lonlats(2, 6).filter(_not_one_point)
+LINES = positions(2, 6).filter(_not_one_point)
 
 
 @given(

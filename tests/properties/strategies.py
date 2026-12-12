@@ -89,3 +89,30 @@ def counts(minimum: int = -2) -> SearchStrategy[int]:
 
     """
     return st.integers(min_value=minimum, max_value=COUNT_MAX)
+
+
+@st.composite
+def positions(
+    draw: st.DrawFn, min_size: int = 1, max_size: int = 6
+) -> tuple[list[float], list[float]]:
+    """Draw valid longitudes and latitudes, as many of each.
+
+    Parameters
+    ----------
+    draw : DrawFn
+        Hypothesis's draw.
+    min_size : int, default=1
+        The fewest positions.
+    max_size : int, default=6
+        The most positions.
+
+    Returns
+    -------
+    tuple of list
+        The longitudes and the latitudes.
+
+    """
+    n = draw(st.integers(min_size, max_size))
+    lons = draw(st.lists(longitudes(), min_size=n, max_size=n))
+    lats = draw(st.lists(latitudes(), min_size=n, max_size=n))
+    return lons, lats
