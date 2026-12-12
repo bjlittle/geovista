@@ -5,10 +5,11 @@
 
 """Properties of the :mod:`geovista.geodesic` entry points (fuzz spec §4.3).
 
-Each target has two: given any input, the call returns or refuses its argument, and
-given a valid input, it returns, and its result meets a condition. Any input is drawn
-from a target's valid inputs as well as from any coordinates, so that half its examples
-get past the refusal of a position to the checks that follow, such as those of a count.
+Each target has two (fuzz spec §2 decision 1): given any input, the call returns or
+refuses its argument, and given a valid input, it returns, and its result meets a
+condition. Any input is drawn from a target's valid inputs as well as from any
+coordinates, so that many of its examples get past the refusal of a position to the
+checks that follow, such as those of a count.
 
 """
 

@@ -9,12 +9,12 @@ pytest-based test suite for GeoVista. Tests cover the core library modules, CLI,
 One directory per `geovista` module — `accessor/`, `bridge/`, `cache/`, `cli/`, `common/`,
 `core/`, `crs/`, `geodesic/`, `geometry/`, `geoplotter/`, `globe/`, `gridlines/`, `pantry/`,
 `raster/`, `report/`, `search/`, `themes/`, `transform/`, `units/` — plus `test_qt.py` and
-the root `conftest.py` of shared fixtures. Two directories are not modules: `docs/` tests
-the built documentation, and `plotting/` holds the image comparisons — gallery examples in
-`test_examples.py`, per-module plots under `geodesic/`, `geoplotter/` and `transform/`,
-baselines fetched into `unit_image_cache/` (git-ignored). Most root `test_*.py` are
-repository checks; `test_readme_examples.py` runs `README.md`'s `python` blocks, so a PR
-changing the public API updates the README too.
+the root `conftest.py` of shared fixtures. Three directories are not modules: `docs/` tests
+the built docs, `properties/` holds the property tests (fuzz spec §4.3), and `plotting/` the
+image comparisons — gallery examples in `test_examples.py`, per-module plots under
+`geodesic/`, `geoplotter/` and `transform/`, baselines fetched into `unit_image_cache/`
+(git-ignored). Most root `test_*.py` are repository checks; `test_readme_examples.py` runs
+`README.md`'s `python` blocks, so a PR changing the public API updates the README too.
 
 ## Running Tests
 

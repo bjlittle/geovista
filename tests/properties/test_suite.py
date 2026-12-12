@@ -148,7 +148,10 @@ def test_no_property_sets_its_own_settings():
 
 
 def test_a_ci_run_is_reproduced_locally():
-    """A run on CI draws the examples that --hypothesis-profile=ci draws locally."""
+    """A run on CI draws the examples that --hypothesis-profile=ci draws locally.
+
+    So a failure on CI is reproduced locally (fuzz spec §2 decision 3).
+    """
     ci = {**os.environ, "CI": "true"}
     local = {k: v for k, v in os.environ.items() if k not in CI_VARIABLES}
 

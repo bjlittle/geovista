@@ -1,0 +1,2 @@
+Added ``hypothesis`` to the ``test`` environment and extra, from 6.117.0, for
+the property tests. (:user:`claude`)
