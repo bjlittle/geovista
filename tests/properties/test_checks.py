@@ -12,6 +12,7 @@ import warnings
 
 import numpy as np
 import pytest
+import pyvista as pv
 
 from geovista.bridge import Transform
 
@@ -116,6 +117,21 @@ def test_recovered():
         recovered(mesh, xs, [30.0 + 2 * ATOL, -45.0])
     with pytest.raises(AssertionError, match="none of the positions"):
         recovered(mesh, [10.0 + 2 * ATOL, 20.0], ys)
+
+
+def test_recovered_fails_a_collapsed_mesh():
+    """recovered() fails a mesh whose points are all one of the positions given."""
+    xs, ys = [10.0, 20.0], [30.0, -45.0]
+    mesh = Transform.from_points(xs, ys)
+    mesh.points[:] = mesh.points[0]
+    with pytest.raises(AssertionError, match="none of the points"):
+        recovered(mesh, xs, ys)
+
+
+def test_recovered_fails_an_empty_mesh():
+    """recovered() fails a mesh with no points, as none of the positions is one."""
+    with pytest.raises(AssertionError, match="none of the points"):
+        recovered(pv.PolyData(), [10.0], [30.0])
 
 
 def test_recovered_ignores_longitude_at_a_pole():

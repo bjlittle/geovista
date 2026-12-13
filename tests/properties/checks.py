@@ -98,10 +98,12 @@ def no_nan(values: ArrayLike) -> None:
 
 
 def recovered(mesh: pv.PolyData, xs: ArrayLike, ys: ArrayLike) -> None:
-    """Assert that each point of `mesh` is one of the positions given.
+    """Assert that the points of `mesh` are the positions given, and each is kept.
 
-    A latitude is recovered within :data:`ATOL`, and a longitude within it modulo
-    360, unless its latitude is beyond :data:`POLE`.
+    Each point is one of the positions given, and each position is one of the
+    points, so a mesh that drops or merges a position fails. A latitude is
+    recovered within :data:`ATOL`, and a longitude within it modulo 360, unless its
+    latitude is beyond :data:`POLE`.
 
     Parameters
     ----------
@@ -114,8 +116,12 @@ def recovered(mesh: pv.PolyData, xs: ArrayLike, ys: ArrayLike) -> None:
 
     """
     given = np.column_stack([np.ravel(xs), np.ravel(ys)]).astype(float)
-    for lon, lat in from_cartesian(mesh)[:, :2]:
-        dlat = np.abs(given[:, 1] - lat)
-        dlon = np.abs((given[:, 0] - lon + 180) % 360 - 180)
-        match = (dlat < ATOL) & ((dlon < ATOL) | (np.abs(given[:, 1]) > POLE))
-        assert match.any(), f"point ({lon}, {lat}) is none of the positions given"
+    points = from_cartesian(mesh)[:, np.newaxis, :2]
+    # match[i, j] is whether point i is position j
+    dlat = np.abs(given[:, 1] - points[..., 1])
+    dlon = np.abs((given[:, 0] - points[..., 0] + 180) % 360 - 180)
+    match = (dlat < ATOL) & ((dlon < ATOL) | (np.abs(given[:, 1]) > POLE))
+    stray = points[~match.any(axis=1), 0]
+    assert not stray.size, f"points {stray.tolist()} are none of the positions given"
+    lost = given[~match.any(axis=0)]
+    assert not lost.size, f"positions {lost.tolist()} are none of the points"
