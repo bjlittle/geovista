@@ -1514,9 +1514,11 @@ def npoints_by_idx(
         raise ValueError(emsg)
 
     for name, idx in (("start_idx", start_idx), ("end_idx", end_idx)):
-        # numpy indexes with an integer, a 0-d integer array included, but no bool
+        # numpy indexes with an integer, a 0-d integer array included, but no bool;
+        # numpy 2.2 reads a numpy bool as an index with a warning, so refuse its type
+        bools = (bool, np.bool_)
         try:
-            position = None if isinstance(idx, bool) else operator.index(idx)
+            position = None if isinstance(idx, bools) else operator.index(idx)
         except TypeError:
             position = None
         if position is None:
