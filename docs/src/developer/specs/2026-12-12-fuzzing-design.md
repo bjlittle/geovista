@@ -462,7 +462,7 @@ Each carries the grammar of items spec §3.2.
 | # | Scope | Status |
 |---|---|---|
 | 1 | The property tests: `hypothesis` (§4.1), the strategies (§4.2), the properties of the `bridge` constructors and the `geodesic` entry points (§4.3, §4.4), and the developer page (§4.8) | ✅ landed (2026-12-14, {pull}`3087`) |
-| 2 | The fuzzing: the `fuzz` feature and environment (§4.1), the harness (§4.5), the workflow (§4.6), the tasks (§4.7), and the page's account of them (§4.8) · 🔗 after row 1 | 📋 not started |
+| 2 | The fuzzing: the `fuzz` feature and environment (§4.1), the harness (§4.5), the workflow (§4.6), the tasks (§4.7), and the page's account of them (§4.8) · 🔗 after row 1 | 🚧 in progress ({pull}`3097`) |
 | 3 | Latitudes beyond ±90°: the rule refusing them, added to the positions spec, the fix in `geodesic` and `bridge`, and the properties that check it (§4.3, §8 item 1) · 🔗 after row 1 | 📋 not started |
 
 Statuses follow docs spec §3.6. Each row lands in a pull request of its own. Row 1 is
