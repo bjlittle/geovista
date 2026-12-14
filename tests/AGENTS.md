@@ -196,4 +196,4 @@ use `html.parser.HTMLParser`, and `markdown_it.MarkdownIt("commonmark")` for Mar
 
 ---
 
-**Last Updated**: 30 November 2026
+**Last Updated**: 12 December 2026
