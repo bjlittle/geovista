@@ -8,7 +8,7 @@
 ``sphinx-build --jobs`` reads, and then writes, the pages in worker processes.
 The build spends most of its time reading, as that is when the plots render and
 the tutorial notebook runs. Reading in parallel needs more memory than reading
-serially, and the output of a parallel build differs in four ways. This
+serially, and the output of a parallel build differs in three ways. This
 extension handles each:
 
 - sphinx-gallery leaves its idle workers alive for five minutes after it runs
@@ -33,9 +33,6 @@ extension handles each:
   as the ``geovista`` package page re-exports its objects and is read first. A
   module whose objects are all documented under its own name is linked back by
   that name instead.
-- Sphinx records the pages in the order their reads merge, not the sorted order
-  of a serial read, and ``sphinx-llms-txt`` uses that order for a page without a
-  toctree of its own. The pages are sorted once the reads merge.
 
 Notes
 -----
@@ -111,22 +108,6 @@ def relink_modules(app: Sphinx, env: BuildEnvironment) -> None:  # noqa: ARG001
             modules[name] = (code, tags, used, name)
 
 
-def sort_docs(app: Sphinx, env: BuildEnvironment) -> None:  # noqa: ARG001
-    """Record the pages in the order a serial build reads them.
-
-    Reported upstream as jdillard/sphinx-llms-txt#76.
-
-    Parameters
-    ----------
-    app : Sphinx
-        The sphinx application.
-    env : BuildEnvironment
-        The build environment, with the parallel reads merged.
-
-    """
-    env.all_docs = dict(sorted(env.all_docs.items()))
-
-
 def release_gallery_workers(
     app: Sphinx,  # noqa: ARG001
     env: BuildEnvironment,  # noqa: ARG001
@@ -196,7 +177,6 @@ def setup(app: Sphinx) -> dict[str, bool]:
     app.connect("env-before-read-docs", release_gallery_workers)
     app.connect("env-updated", drop_unused_modules)
     app.connect("env-updated", relink_modules)
-    app.connect("env-updated", sort_docs)
     app.connect("write-started", serial_write)
 
     return {"parallel_read_safe": True, "parallel_write_safe": True}

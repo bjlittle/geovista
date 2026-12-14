@@ -32,7 +32,6 @@ dependencies:
 - sphinx-copybutton >=0.5.2,<0.6
 - sphinx-design >=0.8.0,<0.9
 - sphinx-gallery >=0.22.0,<0.23
-- sphinx-llms-txt >=0.7.1,<0.8
 - sphinx-sitemap >=2.9.0,<3
 - sphinx-tags >=0.4,<0.5
 - sphinx-tippy >=0.4.3,<0.5
@@ -48,6 +47,7 @@ dependencies:
 - python >=3.13
 - codecov >=2.1.13,<3
 - coverage >=7.17.5,<8
+- hypothesis >=6.117.0,<7
 - markdown-it-py >=3.0.0,<5
 - pytest >=8.4.0,<10
 - pytest-codspeed >=5.0.4,<6

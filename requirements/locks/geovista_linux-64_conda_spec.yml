@@ -343,7 +343,6 @@ dependencies:
   - https://conda.anaconda.org/conda-forge/noarch/sphinx-tags-0.4-pyhd8ed1ab_1.conda#3ef0873d02bf250ba9907804ddfdc421
   - https://conda.anaconda.org/conda-forge/noarch/sphinx-last-updated-by-git-0.3.8-pyhe01879c_0.conda#405a232fb900fc631d2f1b5cdf01dea9
   - https://conda.anaconda.org/conda-forge/noarch/sphinx-sitemap-2.9.1-pyh5ded981_0.conda#c8e9f9a715a8e88c4b1a198233ab9228
-  - https://conda.anaconda.org/conda-forge/noarch/sphinx-llms-txt-0.7.1-pyhd8ed1ab_0.conda#6b170f1a7d5c1729073c354b2d0ac32d
   - https://conda.anaconda.org/conda-forge/noarch/sphinx-gallery-0.22.1-pyhd8ed1ab_0.conda#b7ec27cd4e50d3c48e34965448f5e65e
   - https://conda.anaconda.org/conda-forge/noarch/sphinx-design-0.8.0-pyhd8ed1ab_0.conda#6a9ef411fc8221580ee1bbd023edee81
   - https://conda.anaconda.org/conda-forge/noarch/sphinx-copybutton-0.5.2-pyhd8ed1ab_1.conda#bf22cb9c439572760316ce0748af3713
@@ -519,6 +518,8 @@ dependencies:
   - https://conda.anaconda.org/conda-forge/noarch/widgetsnbextension-4.0.16-pyhd8ed1ab_0.conda#4e3aff9f40afb392477584e6a1a45b6f
   - https://conda.anaconda.org/conda-forge/noarch/jupyterlab_widgets-3.0.17-pyhcf101f3_0.conda#1fb3f0d175d6e92f56139fb46a17aa2d
   - https://conda.anaconda.org/conda-forge/noarch/ipywidgets-8.1.9-pyhd8ed1ab_0.conda#1efaf89bb5d9a6ff2ce5f84d25678f53
+  - https://conda.anaconda.org/conda-forge/noarch/sortedcontainers-2.4.0-pyhd8ed1ab_1.conda#0401a17ae845fa72c7210e206ec5647d
+  - https://conda.anaconda.org/conda-forge/linux-64/hypothesis-6.173.2-py311hf77984d_0.conda#ffc01e6e498221822fdbdc9aa0a84178
   - https://conda.anaconda.org/conda-forge/linux-64/h3-4.5.0-hee9eb32_0.conda#06218fb10a9bd82e3647d4e0dcd75bd3
   - https://conda.anaconda.org/conda-forge/linux-64/h3-py-4.5.0-py314hf3b331d_0.conda#ab8f25ae0333ac08018cff4a8fff74f2
   - https://conda.anaconda.org/conda-forge/noarch/geographiclib-2.1-pyhd8ed1ab_0.conda#43dd16b113cc7b244d923b630026ff4f
