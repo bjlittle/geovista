@@ -52,7 +52,6 @@ Key extensions configured in `src/conf.py`:
 | `sphinx_design` | UI components (cards, tabs, grids) |
 | `sphinxcontrib.bibtex` / `.mermaid` | Bibliography from `refs.bib`; mermaid diagrams |
 | `sphinx_tags` | Document tagging system |
-| `sphinx_llms_txt` | LLM-friendly text output |
 | `pyvista.ext.plot_directive` / `.viewer_directive` | 3D plots in docstrings; interactive viewer |
 
 ⚠️ **`mermaid_config` goes before every diagram without a `:config:`, as front matter**, and
@@ -88,11 +87,10 @@ dict. That `setup()` must also return `parallel_read_safe` and `parallel_write_s
 `--jobs` warns twice and reads serially, failing `--fail-on-warning`; and must
 `env.note_dependency(__file__)` for doctree content, its modules being no source sphinx sees; never a folder, which sphinx, reading any dependency that is no file as changed, re-reads on every build (#3001).
 ⚠️ **Declared safety proves nothing**: under RTD's `--jobs`, `sphinx-tippy` lost the tips
-of pages a worker wrote and the merged reads reordered `viewcode` and `env.all_docs`, all
-unwarned. `src/_ext/parallel_build.py` restores parity; diff a `--jobs` build with a serial one.
-⚠️ **`sphinx-llms-txt` concatenates `_sources/*` verbatim** — page *source*, so
-`llms-full.txt` carries `.. readingtime::` rather than the banner, and no
-directive output can appear there. Check rendering with the `text` builder.
+of pages a worker wrote and the merged reads reordered `viewcode`, all unwarned; `env.all_docs`
+stays in merge order, which nothing depends on since #3092. `src/_ext/parallel_build.py` restores parity; diff a `--jobs` build with a serial one.
+⚠️ **Measure a candidate extension on a full build, as RTD runs it**: `sphinx-llm` starts a
+second `sphinx-build` that re-reads every page and runs the notebook again beside the first (#3092).
 
 ## Conventions
 
@@ -196,4 +194,4 @@ Tooltips) and `testing.rst` (:fa:`window-maximize` Browser Tests), which documen
 
 ---
 
-**Last Updated**: 7 December 2026
+**Last Updated**: 14 December 2026

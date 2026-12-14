@@ -17,7 +17,6 @@ from __future__ import annotations
 import io
 import os
 from pathlib import Path
-import pickle
 import re
 import textwrap
 from typing import TYPE_CHECKING
@@ -88,13 +87,6 @@ def setup(app):
 
 #: The script that "sphinx-tippy" writes for each page, as the page names it.
 TIPS = re.compile(r'src="(_static/tippy/[^"]+\.js)"')
-
-
-def _docs(html: Path) -> list[str]:
-    """Load the pages the build environment records, in its order."""
-    with (html.parent / "doctrees" / "environment.pickle").open("rb") as handle:
-        env = pickle.load(handle)  # noqa: S301
-    return list(env.all_docs)
 
 
 def _build(root: Path, *, parity: bool) -> tuple[Path, str]:
@@ -226,28 +218,6 @@ def test_viewcode_links_back_to_the_module_first_read(bare):
 
     """
     assert _broken_back_links(bare) == ["../api.html#parity_reexport.double"]
-
-
-def test_sphinx_records_the_pages_in_the_order_their_reads_merge(bare):
-    """Test sphinx alone records the pages in the order the reads merge.
-
-    The worker reading the first pages finishes last, so they are recorded
-    last. A serial build records them in the order it reads them, which is
-    sorted, and ``sphinx-llms-txt`` follows this order where a page has no
-    toctree. When this fails, sphinx records the pages in a stable order, and
-    the sorting in the extension can go. See jdillard/sphinx-llms-txt#76,
-    whose fix would make the order of the pages irrelevant to it.
-
-    """
-    docs = _docs(bare)
-    assert docs != sorted(docs)
-
-
-def test_pages_recorded_sorted(parity):
-    """Test the pages are recorded in the order a serial build reads them."""
-    html, _ = parity
-    docs = _docs(html)
-    assert docs == sorted(docs)
 
 
 def test_back_links_land(parity):

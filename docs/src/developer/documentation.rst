@@ -190,8 +190,6 @@ each of them:
   source of a module back to its objects by whichever module the merged reads
   reached first. Linking each module back by its own name also fixes the links
   of ``geovista.themes``, which a serial build gets wrong.
-- ``sphinx-llms-txt`` would list some pages in the order in which the parallel
-  reads are merged, rather than the sorted order of a serial build.
 
 :bash:`tests/docs/test_parallel_build.py` builds a small project in parallel,
 with and without the extension. Once a test of the build without it fails,

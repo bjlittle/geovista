@@ -196,7 +196,6 @@ extensions = [
     "sphinx_copybutton",
     "sphinx_design",
     "sphinx_gallery.gen_gallery",
-    "sphinx_llms_txt",
     "sphinx_tags",
     "sphinx_tippy",
     "sphinx_togglebutton",

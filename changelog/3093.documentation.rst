@@ -1,0 +1,7 @@
+Dropped `sphinx-llms-txt <https://github.com/jdillard/sphinx-llms-txt>`__,
+which its 0.8.0 release deprecates, so the documentation no longer publishes
+``llms.txt`` or ``llms-full.txt``. Its successor,
+`sphinx-llm <https://github.com/NVIDIA/sphinx-llm>`__, is not adopted: it runs
+a second documentation build alongside the first, reading every page and
+executing the tutorial notebook again. :issue:`3092` has the measurements.
+(:user:`claude`)
