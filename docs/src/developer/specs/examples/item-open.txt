@@ -1,0 +1,2 @@
+7. **❓ Open** (🔎 2026-11-02, {pull}`1234` · 🎯 row N of §M ·
+   🎫 {issue}`1235`) — **The title.** Its reasoning.

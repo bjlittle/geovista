@@ -166,10 +166,20 @@ are its ledger, which ledger spec §3.2, §3.3, §3.4 set out.
 others: a decision keeps its number for as long as the specification exists.
 Open it with its state and its provenance, then its title:
 
-.. code:: markdown
+.. tab-set::
+   :sync-group: example
 
-   7. **🤝 Agreed** (2026-11-02, {user}`bjlittle`, {pull}`1234`) — **The title.**
-      Its reasoning.
+   .. tab-item:: Markdown
+      :sync: markdown
+
+      .. literalinclude:: examples/decision-agreed.txt
+         :language: markdown
+
+   .. tab-item:: Rendered
+      :sync: rendered
+
+      .. include:: examples/decision-agreed.txt
+         :parser: myst_parser.sphinx_
 
 In the same pull request, add its row to the Verification table, naming the
 decision by its citation and the roadmap row that owns it, as
@@ -267,10 +277,20 @@ grammar.
 **Raising an item.** Append it to the end of the Open Items section, in the
 same pull request that raises its issue, labelled ``spec: open item``:
 
-.. code:: markdown
+.. tab-set::
+   :sync-group: example
 
-   7. **❓ Open** (🔎 2026-11-02, {pull}`1234` · 🎯 row N of §M ·
-      🎫 {issue}`1235`) — **The title.** Its reasoning.
+   .. tab-item:: Markdown
+      :sync: markdown
+
+      .. literalinclude:: examples/item-open.txt
+         :language: markdown
+
+   .. tab-item:: Rendered
+      :sync: rendered
+
+      .. include:: examples/item-open.txt
+         :parser: myst_parser.sphinx_
 
 An agent may add the ``spec: open item`` label itself: it records what the
 issue is, not anyone's judgement, unlike ``signed-off``
@@ -290,11 +310,20 @@ moves or promotes every item it owes.
 owes moves it instead, appending ⬅️ with the row it leaves and its date and
 pull request, and the item becomes ``⏭️ Deferred``:
 
-.. code:: markdown
+.. tab-set::
+   :sync-group: example
 
-   7. **⏭️ Deferred** (🔎 2026-11-02, {pull}`1234` · 🎯 row N of §M ·
-      ⬅️ row 5, 2026-12-01, {pull}`1240` · 🎫 {issue}`1235`) —
-      **The title.** Its reasoning.
+   .. tab-item:: Markdown
+      :sync: markdown
+
+      .. literalinclude:: examples/item-deferred.txt
+         :language: markdown
+
+   .. tab-item:: Rendered
+      :sync: rendered
+
+      .. include:: examples/item-deferred.txt
+         :parser: myst_parser.sphinx_
 
 An item may carry two ⬅️ and no more; at the third landing that owes it, it
 must settle or graduate (items spec §3.6).
@@ -303,16 +332,32 @@ must settle or graduate (items spec §3.6).
 owing an item resolves it, abandons it, or graduates it to a row of its own,
 at least a ``💡 candidate``:
 
-.. code:: markdown
+.. tab-set::
+   :sync-group: example
 
-   7. **🏁 Resolved** (2026-11-02, {pull}`1250` · 🔎 2026-11-02,
-      {pull}`1234` · 🎫 {issue}`1235`) — **The title.** What was settled.
+   .. tab-item:: Markdown
+      :sync: markdown
 
-   7. **🚫 Abandoned** (2026-11-02, {pull}`1250` · 🔎 2026-11-02,
-      {pull}`1234` · 🎫 {issue}`1235`) — **The title.** Why it was dropped.
+      .. literalinclude:: examples/item-resolved.txt
+         :language: markdown
 
-   7. **🎓 Graduated** (2026-11-02, {pull}`1250`, to row N of §M ·
-      🔎 2026-11-02, {pull}`1234` · 🎫 {issue}`1235`) — **The title.**
+      .. literalinclude:: examples/item-abandoned.txt
+         :language: markdown
+
+      .. literalinclude:: examples/item-graduated.txt
+         :language: markdown
+
+   .. tab-item:: Rendered
+      :sync: rendered
+
+      .. include:: examples/item-resolved.txt
+         :parser: myst_parser.sphinx_
+
+      .. include:: examples/item-abandoned.txt
+         :parser: myst_parser.sphinx_
+
+      .. include:: examples/item-graduated.txt
+         :parser: myst_parser.sphinx_
 
 Resolving or abandoning closes the item's issue, by a closing keyword in the
 pull request or by hand once it merges. Graduating carries the issue to the
@@ -328,13 +373,20 @@ Ordering Roadmap Rows
 When a row depends on another, its Scope cell says so after the scope. Each
 ordering opens with ``· 🔗``, and a row may carry several:
 
-.. code:: markdown
+.. tab-set::
+   :sync-group: example
 
-   | # | Scope | Status |
-   |---|---|---|
-   | 1 | Tiers on a map | 📋 not started |
-   | 2 | Tiers on the globe · 🔗 after row 1 | 📋 not started |
-   | 3 | The lift · 🔗 after row 2 · 🔗 with row 2 of heights spec §9 | 📋 not started |
+   .. tab-item:: Markdown
+      :sync: markdown
+
+      .. literalinclude:: examples/order-scope.txt
+         :language: markdown
+
+   .. tab-item:: Rendered
+      :sync: rendered
+
+      .. include:: examples/order-scope.txt
+         :parser: myst_parser.sphinx_
 
 An ordering states one of four relations, and names one row:
 

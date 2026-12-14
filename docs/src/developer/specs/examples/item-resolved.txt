@@ -1,0 +1,2 @@
+7. **🏁 Resolved** (2026-11-02, {pull}`1250` · 🔎 2026-11-02,
+   {pull}`1234` · 🎫 {issue}`1235`) — **The title.** What was settled.

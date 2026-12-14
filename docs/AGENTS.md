@@ -97,6 +97,8 @@ second `sphinx-build` that re-reads every page and runs the notebook again besid
 Pages are reStructuredText, tutorials notebooks; keep substitutions in `src/common.txt`, title by `documentation.rst`'s Title Style,
 and cross-reference a `tippy-gv-` label, never a bare `gv-` one, whose tooltip `tippy_skip_urls` drops (`tests/docs/test_tooltip_references.py`).
 
+Show a Markdown example as written and rendered from one `.txt` snippet (never a page), via `literalinclude` and `include :parser: myst_parser.sphinx_` in synced tabs (#3096); CommonMark numbers `7.` entries split by blank lines 7, 8, 9, so one snippet each.
+
 ### Do Not Edit (Generated)
 
 Regenerated on build, never commit manual edits: `src/generated/` (sphinx-gallery),
