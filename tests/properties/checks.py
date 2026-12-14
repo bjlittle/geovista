@@ -39,7 +39,7 @@ POLE: float = 89.99
 def returns_or_refuses(
     fn: Callable[..., object], /, *args: object, **kwargs: object
 ) -> None:
-    """Call `fn` with any input, which it returns from or refuses.
+    """Call `fn` with any input, which it must return from or refuse.
 
     A warning that ``geovista`` raises for an input it repairs or drops opens with
     "geovista ", and is expected. Any other warning fails, as does any exception but
@@ -63,7 +63,7 @@ def returns_or_refuses(
 
 
 def returns[T](fn: Callable[..., T], /, *args: object, **kwargs: object) -> T:
-    """Call `fn` with a valid input, which returns and warns of nothing.
+    """Call `fn` with a valid input, which must return without a warning.
 
     Parameters
     ----------
@@ -98,7 +98,7 @@ def no_nan(values: ArrayLike) -> None:
 
 
 def recovered(mesh: pv.PolyData, xs: ArrayLike, ys: ArrayLike) -> None:
-    """Assert that the points of `mesh` are the positions given, and each is kept.
+    """Assert that the points of `mesh` are exactly the positions given.
 
     Each point is one of the positions given, and each position is one of the
     points, so a mesh that drops or merges a position fails. A latitude is

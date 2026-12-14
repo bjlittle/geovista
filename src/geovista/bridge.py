@@ -590,7 +590,7 @@ class Transform:  # numpydoc ignore=PR01
         ----------
         connectivity : ndarray
             The connectivity, once its start index is applied. A masked index is
-            no vertex, and is left aside.
+            not a vertex, and is skipped.
         n_points : int
             The number of points given.
 

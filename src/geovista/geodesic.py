@@ -1468,7 +1468,7 @@ def npoints_by_idx(
     Raises
     ------
     TypeError
-        If `start_idx` or `end_idx` is not an integer. A bool is not one.
+        If `start_idx` or `end_idx` is not an integer, or is a bool.
     ValueError
         If `lons` and `lats` are not 1-D, or give different numbers of values, or if
         `start_idx` or `end_idx` does not index one of the ``n`` positions, from

@@ -65,7 +65,7 @@ def test_positions_refused(lons, lats, match):
 @pytest.mark.parametrize("name", ["start_idx", "end_idx"])
 @pytest.mark.parametrize("idx", [0.0, "0", True, np.True_, None])
 def test_index_not_an_integer_refused(name, idx):
-    """An index that is not an integer, a bool among them, is refused (#3086)."""
+    """An index that is not an integer, or is a bool, is refused (#3086)."""
     kwargs = {"start_idx": 0, "end_idx": 1, name: idx}
     with pytest.raises(TypeError, match=rf"{name} must be an integer, got {idx!r}\."):
         npoints_by_idx([-10, 10], [20, 30], **kwargs)

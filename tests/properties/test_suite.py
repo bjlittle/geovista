@@ -74,8 +74,8 @@ def _decorators(node: ast.FunctionDef) -> set[str]:
 def _properties() -> dict[str, dict[str, set[str]]]:
     """Return the properties of each module, with the names of their decorators.
 
-    A property is a function named for one of :data:`KINDS`, read as text so that
-    no module need import.
+    A property is a function named for one of :data:`KINDS`. Each module is parsed
+    from its source, so none is imported.
 
     Returns
     -------

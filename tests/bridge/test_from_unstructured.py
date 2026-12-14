@@ -456,7 +456,7 @@ def test_index_that_names_no_point_refused(connectivity, start_index, index):
 
 
 def test_masked_index_that_names_no_point_ignored():
-    """A masked index is no vertex, so it need not name a point."""
+    """A masked index is not a vertex, so it need not name a point."""
     connectivity = np.ma.masked_array([[0, 1, 2, 9]], mask=[[0, 0, 0, 1]])
 
     mesh = Transform.from_unstructured(

@@ -15,8 +15,7 @@
 
 The unit tests check the inputs someone thought to write down. The property tests
 check what ``geovista`` does with any input it may be given, and run with the unit
-tests on every pull request. This page explains what they are, why ``geovista`` has
-them, and how to write one and reproduce a failure.
+tests on every pull request.
 
 
 .. _gv-developer-fuzzing-what:
@@ -25,16 +24,15 @@ them, and how to write one and reproduce a failure.
 :fa:`circle-info` What They Are
 -------------------------------
 
-A property test states what must hold for every input, rather than for a few chosen
-ones, and its tool makes the inputs. When one fails, the tool shrinks it to the
-smallest input that still fails, which is usually the one worth reading. The idea
-began with QuickCheck, for Haskell, which :cite:t:`claessen-2000` describe.
-``geovista`` uses `Hypothesis`_, whose design :cite:t:`maciver-2019` set out.
-As :cite:t:`maciver-2020` explain, Hypothesis shrinks the choices that made an input
-rather than the input itself, so that each smaller input is still one its strategy
-could have drawn.
+A property test states what must hold for every input, and a tool generates the
+inputs. When one fails, the tool shrinks it to the smallest input that still fails,
+which is usually the one worth reading. The idea began with QuickCheck, for Haskell,
+which :cite:t:`claessen-2000` describe. ``geovista`` uses `Hypothesis`_, whose
+design :cite:t:`maciver-2019` set out. As :cite:t:`maciver-2020` explain, Hypothesis
+shrinks the choices that made an input rather than the input itself, so that each
+smaller input is still one its strategy could have drawn.
 
-A fuzzer runs a program on vast numbers of machine-made inputs and watches for a
+A fuzzer runs a program on large numbers of machine-made inputs and watches for a
 crash. :cite:t:`miller-1990` started the practice when they fed random characters to
 UNIX utilities and crashed a quarter to a third of them. A coverage-guided fuzzer,
 such as `libFuzzer`_ or `Atheris`_ for Python, keeps each input that reaches code no
@@ -65,7 +63,7 @@ Two inputs nobody wrote down, both reaching public functions, turned up in Decem
   watched only for exceptions. A property can, by stating that such a latitude is
   refused, which row 3 of fuzz spec §9 adds (fuzz spec §8 item 1).
 
-Writing the properties found two more, which :pull:`3087` fixes with them.
+Writing the properties found two more, both fixed in :pull:`3087`.
 ``geodesic.npoints_by_idx`` let an ``IndexError`` escape for an index it could not
 read (:issue:`3086`). ``Transform.from_unstructured`` accepted a connectivity index
 past its points, so the mesh read memory beyond them, and a large one crashed the
@@ -83,10 +81,10 @@ asks that what is added be worth having on its own merits.
 :fa:`users` Following pyvista
 -----------------------------
 
-``geovista`` follows ``pyvista``'s tooling where it can (workflow rule 1.5).
-``pyvista`` lists ``hypothesis`` among its test dependencies and uses it across `its
-tests`_, for its filters, geometric objects, readers and themes among others, so
-``geovista`` writes its properties with Hypothesis too. ``pyvista`` runs no fuzzer.
+``geovista`` follows ``pyvista``'s tooling where it can (workflow rule 1.5), so it
+writes its properties with Hypothesis too. ``pyvista`` lists ``hypothesis`` among its
+test dependencies and uses it across `its tests`_, for its filters, geometric objects,
+readers and themes among others. It runs no fuzzer.
 
 
 .. _gv-developer-fuzzing-writing:
@@ -127,8 +125,8 @@ They draw from the strategies of :bash:`tests/properties/strategies.py`:
 
 The special values come first, so that a failure shrinks towards one of them. An
 any-input property draws from the target's valid inputs as well as from any coordinates,
-since most arbitrary inputs are refused before the code worth reaching. The helpers
-of :bash:`tests/properties/checks.py` hold the two properties to their rules:
+since most arbitrary inputs are refused before they reach the code worth testing. The
+helpers of :bash:`tests/properties/checks.py` hold the two properties to their rules:
 ``returns_or_refuses`` for any input, and ``returns``, ``no_nan`` and ``recovered``
 for a valid one.
 

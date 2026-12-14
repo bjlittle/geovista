@@ -81,7 +81,8 @@ def counts(minimum: int = -2) -> SearchStrategy[int]:
     Parameters
     ----------
     minimum : int, default=-2
-        The smallest count drawn. The default crosses the minimum of every count.
+        The smallest count drawn. The default draws on both sides of the minimum
+        of every count.
 
     Returns
     -------

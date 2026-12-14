@@ -1,7 +1,7 @@
 Added property tests of the ``bridge`` constructors and the ``geodesic`` entry
-points, which run with the unit tests on every pull request. Given any input,
-each call returns or refuses it, and given a valid one, its result holds what
-it should, such as no NaN point. The new
+points, which run with the unit tests on every pull request. They check that
+each call returns or refuses any input, and that its result for a valid input
+meets a condition, such as having no NaN point. The new
 :ref:`Property Tests and Fuzzing <tippy-gv-developer-fuzzing>` page explains
 them, and how to reproduce a failure from CI. This lands row 1 of fuzz spec §9.
 (:user:`claude`)

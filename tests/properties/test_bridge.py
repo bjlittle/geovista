@@ -64,7 +64,7 @@ def _quads(shape: tuple[int, ...]) -> np.ndarray:
 
 @st.composite
 def _grid(draw: st.DrawFn) -> tuple[np.ndarray, np.ndarray]:
-    """Draw the points of a valid grid, of sorted and distinct lines.
+    """Draw the points of a valid grid, whose lines are sorted and distinct.
 
     Parameters
     ----------
@@ -85,7 +85,7 @@ def _grid(draw: st.DrawFn) -> tuple[np.ndarray, np.ndarray]:
 
 @st.composite
 def _any_2d(draw: st.DrawFn) -> tuple[np.ndarray, np.ndarray]:
-    """Draw any coordinates as two arrays, each of a shape of its own.
+    """Draw any coordinates as two arrays, each with its own shape.
 
     Parameters
     ----------

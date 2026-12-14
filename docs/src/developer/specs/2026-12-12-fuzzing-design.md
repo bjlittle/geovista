@@ -245,9 +245,9 @@ for each `geovista` module they cover. Each target has two, as §2 decision 1 se
 
 - **Any input.** Drawn from `coordinates()` and the counts' wide ranges, the call returns
   or raises `ValueError` or `TypeError`. The input is also drawn from the target's valid
-  inputs, since one made of any coordinates is mostly refused at its first check: drawn
-  from `coordinates()` alone, five of the six `geodesic` properties missed the refusals of
-  {issue}`3081` once they were taken out again.
+  inputs, since an input of arbitrary coordinates is mostly refused at the first check.
+  Drawn from `coordinates()` alone, five of the six `geodesic` properties still passed
+  with the refusals of {issue}`3081` removed.
 - **A valid input.** Drawn from `longitudes()`, `latitudes()` and counts at or above
   their minimum, the call returns, and its result meets the conditions below.
 
