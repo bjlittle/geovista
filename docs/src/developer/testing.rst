@@ -1062,8 +1062,10 @@ organised into sub-directories, typically one for each ``geovista`` top-level
 module or sub-package.
 
 The exceptions to this rule are :bash:`tests/plotting`, which contains the
-:ref:`tippy-gv-developer-testing-image-tests`, and :bash:`tests/docs`, which
-contains the :ref:`tippy-gv-developer-testing-browser-tests`.
+:ref:`tippy-gv-developer-testing-image-tests`, :bash:`tests/docs`, which
+contains the :ref:`tippy-gv-developer-testing-browser-tests`, and
+:bash:`tests/properties`, which contains the property tests explained on the
+:ref:`tippy-gv-developer-fuzzing` page.
 
 To execute all unit tests:
 

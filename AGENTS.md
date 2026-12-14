@@ -159,6 +159,7 @@ Every Python file must begin with this header, and include `from __future__ impo
   held past `close()` is freed by the garbage collector, running `trame`'s export observers mid-collection;
   the gallery's workers segfaulted (#3063). Only an `html-gallery` build runs that path.
 - **Mesh data**: attach it by association, `mesh.point_data[name]` or `mesh.cell_data[name]`, never `mesh[name]`, which puts data that fits both on the points; and clean a mesh after its data is attached, as cleaning reorders cells, putting lines before polygons (#2908).
+- **A spec citation in code stays on one line** (`fuzz spec §2 decision 4`): the renumbering checks read a wrapped one as no citation. A test named as a decision's `✅ verified` evidence cites that decision on a line, which the build links to; `tests/test_spec_conventions.py` and `tests/docs/test_geovista_ledger.py` fail otherwise.
 
 ## Subdirectory Guides
 
@@ -174,4 +175,4 @@ Every Python file must begin with this header, and include `from __future__ impo
 
 ---
 
-**Last Updated**: 30 November 2026
+**Last Updated**: 12 December 2026

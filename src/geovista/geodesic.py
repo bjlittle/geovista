@@ -13,6 +13,7 @@ Notes
 
 from __future__ import annotations
 
+import operator
 from typing import TYPE_CHECKING
 import warnings
 
@@ -1466,9 +1467,13 @@ def npoints_by_idx(
 
     Raises
     ------
+    TypeError
+        If `start_idx` or `end_idx` is not an integer, or is a bool.
     ValueError
-        If `npts` is less than 1, or less than 2 when both `include_start` and
-        `include_end` are ``True``.
+        If `lons` and `lats` are not 1-D, or give different numbers of values, or if
+        `start_idx` or `end_idx` does not index one of the ``n`` positions, from
+        ``-n`` to ``n - 1``. Also if `npts` is less than 1, or less than 2 when both
+        `include_start` and `include_end` are ``True``.
 
     Notes
     -----
@@ -1492,6 +1497,39 @@ def npoints_by_idx(
 
     # a quantity is read in the unit the flag names, as a plain number is given
     lons, lats = map(np.asanyarray, _lonlats(lons, lats, radians=bool(radians)))
+
+    # refuse what cannot be read before reading a position, so that no
+    # IndexError escapes (#3086)
+    if lons.ndim != 1 or lats.ndim != 1:
+        emsg = (
+            f"Require 1-D lons and lats, got {lons.ndim}-D lons and {lats.ndim}-D lats."
+        )
+        raise ValueError(emsg)
+
+    if (n_lons := lons.size) != (n_lats := lats.size):
+        emsg = (
+            f"Require the same number of longitudes ({n_lons}) and "
+            f"latitudes ({n_lats})."
+        )
+        raise ValueError(emsg)
+
+    for name, idx in (("start_idx", start_idx), ("end_idx", end_idx)):
+        # numpy indexes with an integer, a 0-d integer array included, but no bool;
+        # numpy 2.2 reads a numpy bool as an index with a warning, so refuse its type
+        bools = (bool, np.bool_)
+        try:
+            position = None if isinstance(idx, bools) else operator.index(idx)
+        except TypeError:
+            position = None
+        if position is None:
+            emsg = f"{name} must be an integer, got {idx!r}."
+            raise TypeError(emsg)
+        if not -n_lons <= position < n_lons:
+            emsg = (
+                f"Require {name} to index one of the {n_lons} positions given, "
+                f"got {idx}."
+            )
+            raise ValueError(emsg)
 
     # only the two ends are read, as line reads its vertices a pair at a time
     start_lonlat = _missing_pair(

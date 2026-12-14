@@ -244,7 +244,10 @@ The properties are tests named `test_<module>.py` under `tests/properties/`, one
 for each `geovista` module they cover. Each target has two, as §2 decision 1 sets out:
 
 - **Any input.** Drawn from `coordinates()` and the counts' wide ranges, the call returns
-  or raises `ValueError` or `TypeError`.
+  or raises `ValueError` or `TypeError`. The input is also drawn from the target's valid
+  inputs, since an input of arbitrary coordinates is mostly refused at the first check.
+  Drawn from `coordinates()` alone, five of the six `geodesic` properties still passed
+  with the refusals of {issue}`3081` removed.
 - **A valid input.** Drawn from `longitudes()`, `latitudes()` and counts at or above
   their minimum, the call returns, and its result meets the conditions below.
 
@@ -458,7 +461,7 @@ Each carries the grammar of items spec §3.2.
 
 | # | Scope | Status |
 |---|---|---|
-| 1 | The property tests: `hypothesis` (§4.1), the strategies (§4.2), the properties of the `bridge` constructors and the `geodesic` entry points (§4.3, §4.4), and the developer page (§4.8) | 📋 not started |
+| 1 | The property tests: `hypothesis` (§4.1), the strategies (§4.2), the properties of the `bridge` constructors and the `geodesic` entry points (§4.3, §4.4), and the developer page (§4.8) | ✅ landed (2026-12-14, {pull}`3087`) |
 | 2 | The fuzzing: the `fuzz` feature and environment (§4.1), the harness (§4.5), the workflow (§4.6), the tasks (§4.7), and the page's account of them (§4.8) · 🔗 after row 1 | 📋 not started |
 | 3 | Latitudes beyond ±90°: the rule refusing them, added to the positions spec, the fix in `geodesic` and `bridge`, and the properties that check it (§4.3, §8 item 1) · 🔗 after row 1 | 📋 not started |
 
@@ -494,13 +497,13 @@ Each row follows ledger spec §3.4.
 
 | Decision | Row | Status | Evidence |
 |---|---|---|---|
-| §2 decision 1 | row 1 of §9 | ⏳ pending | |
+| §2 decision 1 | row 1 of §9 | ✅ verified (2026-12-14, {pull}`3087`) | `tests/properties/test_geodesic.py`, `tests/properties/test_bridge.py`, `tests/properties/test_checks.py` |
 | §2 decision 2 | row 2 of §9 | ⏳ pending | |
-| §2 decision 3 | row 1 of §9 | ⏳ pending | |
-| §2 decision 4 | row 1 of §9 | ⏳ pending | |
+| §2 decision 3 | row 1 of §9 | ✅ verified (2026-12-14, {pull}`3087`) | `tests/properties/test_suite.py`, `tests/test_ci_tests.py` |
+| §2 decision 4 | row 1 of §9 | ✅ verified (2026-12-14, {pull}`3087`) | `tests/properties/test_strategies.py` |
 | §2 decision 5 | row 2 of §9 | ⏳ pending | |
 | §2 decision 6 | row 2 of §9 | ⏳ pending | |
 | §2 decision 7 | row 2 of §9 | ⏳ pending | |
-| §2 decision 8 | row 1 of §9 | ⏳ pending | |
+| §2 decision 8 | row 1 of §9 | ✅ verified (2026-12-14, {pull}`3087`) | `tests/properties/test_suite.py` |
 | §2 decision 9 | row 3 of §9 | ⏳ pending | |
 | §2 decision 10 | row 2 of §9 | ⏳ pending | |

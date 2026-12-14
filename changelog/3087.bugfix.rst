@@ -1,0 +1,10 @@
+Fixed :func:`geovista.geodesic.npoints_by_idx` letting an ``IndexError``
+escape for an index it couldn't read (:issue:`3086`). It now raises a
+:class:`TypeError` for an index that isn't an integer or is a bool. It raises a
+:class:`ValueError` for an index outside the positions given, and for positions
+that aren't 1-D or that give different numbers of longitudes and latitudes.
+Fixed :meth:`geovista.bridge.Transform.from_unstructured` accepting a
+connectivity index that names no point: the mesh it built read memory beyond its
+points, and a large index crashed the interpreter (:issue:`3088`). It now raises
+a :class:`ValueError` that names the index. The property tests found both.
+(:user:`claude`)
