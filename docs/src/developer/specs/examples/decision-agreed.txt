@@ -1,0 +1,2 @@
+7. **🤝 Agreed** (2026-11-02, {user}`bjlittle`, {pull}`1234`) — **The title.**
+   Its reasoning.

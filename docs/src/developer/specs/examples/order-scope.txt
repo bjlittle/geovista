@@ -1,0 +1,5 @@
+| # | Scope | Status |
+|---|---|---|
+| 1 | Tiers on a map | 📋 not started |
+| 2 | Tiers on the globe · 🔗 after row 1 | 📋 not started |
+| 3 | The lift · 🔗 after row 2 · 🔗 with row 2 of heights spec §9 | 📋 not started |

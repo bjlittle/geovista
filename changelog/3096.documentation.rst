@@ -1,0 +1,5 @@
+Each Markdown example on the :ref:`Specifications <tippy-gv-developer-specs>`
+page, for a decision, an open item and a roadmap ordering, now has a
+**Rendered** tab beside its **Markdown** one, showing what the example looks
+like in a specification. Choosing a tab switches every example on the page.
+(:user:`claude`)

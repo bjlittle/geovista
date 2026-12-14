@@ -1,0 +1,3 @@
+7. **⏭️ Deferred** (🔎 2026-11-02, {pull}`1234` · 🎯 row N of §M ·
+   ⬅️ row 5, 2026-12-01, {pull}`1240` · 🎫 {issue}`1235`) —
+   **The title.** Its reasoning.
