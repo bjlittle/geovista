@@ -39,7 +39,7 @@ repos:
         additional_dependencies: [black==26.*]
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: "v0.17.6"
+    rev: "v0.17.7"
     hooks:
       # Both hooks default to "types_or: [python, pyi, jupyter]", which keeps
       # the committed tutorial notebook covered.
@@ -159,7 +159,7 @@ repos:
         args: [--option, "reorder_arrays=false", --option, "reorder_keys=true"]
 
   - repo: https://github.com/sphinx-contrib/sphinx-lint
-    rev: v1.0.2
+    rev: v1.1.0
     hooks:
       - id: sphinx-lint
         args: [--ignore, ".pixi", --ignore, "changelog/template.rst"]
