@@ -344,6 +344,12 @@ max-statements = 91
   # https://docs.astral.sh/ruff/rules/#flake8-copyright-cpy
   "CPY001", # Missing copyright notice at top of file.
 ]
+"fuzz/*.py" = [
+  # https://docs.astral.sh/ruff/rules/implicit-namespace-package/
+  "INP001", # flake8-no-pep420: File is part of an implicit namespace package.
+  # https://docs.astral.sh/ruff/rules/print/
+  "T201", # flake8-print: print found.
+]
 "src/geovista/cli.py" = [
   # https://docs.astral.sh/ruff/rules/#flake8-boolean-trap-fbt
   "FBT001", # flake8-boolean-trap: Boolean-typed positional argument in function definition.
