@@ -15,6 +15,7 @@ import tomllib
 from typing import TYPE_CHECKING
 
 import pytest
+import yaml
 
 from tests.properties.test_suite import NOT_PROPERTIES
 
@@ -182,3 +183,134 @@ def test_the_report_keeps_the_smallest_example(harness):
 def test_the_report_names_a_failure_it_cannot_shrink(harness, output, code, says):
     """A replay that shows no failure is reported as one, with how it ended."""
     assert says in harness.smallest(output, code)
+
+
+#: The workflow that fuzzes the properties (fuzz spec §4.6).
+WORKFLOW = ROOT / ".github" / "workflows" / "ci-fuzz.yml"
+
+#: The commands that fuzz, on a pull request and otherwise (fuzz spec §2 decision 5).
+FUZZ = {
+    "${{ github.event_name == 'pull_request' }}": (
+        "pixi run --frozen -e fuzz fuzz --runs 2000"
+    ),
+    "${{ github.event_name != 'pull_request' }}": "pixi run --frozen -e fuzz fuzz",
+}
+
+#: The condition of the report, which a weekly run's failure alone meets.
+WEEKLY_FAILURE = "${{ failure() && github.event_name == 'schedule' }}"
+
+
+def _workflow() -> dict:
+    """Return the workflow, whose ``on`` PyYAML reads as the key ``True``."""
+    return yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
+
+
+def _steps() -> list[dict]:
+    """Return the steps of the workflow's one job."""
+    (job,) = _workflow()["jobs"].values()
+    return job["steps"]
+
+
+def _uses(steps: list[dict], action: str) -> dict:
+    """Return the one step that uses the action."""
+    (step,) = [step for step in steps if step.get("uses", "").startswith(f"{action}@")]
+    return step
+
+
+def test_the_workflow_runs_weekly_and_on_each_pull_request():
+    """Every pull request fuzzes briefly from a fixed seed, and each week for longer.
+
+    fuzz spec §2 decision 5: the weekly run fuzzes each property for 120 seconds
+    from a random seed, which is the harness's default, and a pull request for
+    2,000 inputs from seed 1. Every pull request runs it, as nothing filters
+    their paths or branches.
+
+    """
+    on = _workflow()[True]
+    assert set(on) == {"pull_request", "schedule", "workflow_dispatch"}
+    assert not set(on["pull_request"] or {}) & {
+        "branches",
+        "branches-ignore",
+        "paths",
+        "paths-ignore",
+    }
+    assert [entry["cron"] for entry in on["schedule"]]
+    steps = _steps()
+    fuzz = {
+        step.get("if"): step["run"].strip()
+        for step in steps
+        if step.get("run", "").startswith("pixi run")
+    }
+    assert fuzz == FUZZ
+    pixi = _uses(steps, "prefix-dev/setup-pixi")["with"]
+    assert pixi["environments"] == "fuzz"
+    assert pixi["frozen"] is True
+
+
+def test_a_failure_writes_its_examples_and_uploads_its_inputs(tmp_path, run_step):
+    """A failed run shows each smallest example and keeps the inputs to replay.
+
+    fuzz spec §2 decision 6: the examples go to the job summary, and the failing
+    inputs and the example database to the ``fuzz`` artifact, which holds hidden
+    directories only when told to.
+
+    """
+    steps = _steps()
+    (summary,) = [
+        step for step in steps if "GITHUB_STEP_SUMMARY" in step.get("run", "")
+    ]
+    assert summary["if"] == "${{ failure() }}"
+    report = tmp_path / ".fuzz" / "report.md"
+    report.parent.mkdir()
+    report.write_text("# Fuzz Failures\n\nbroken\n", encoding="utf-8")
+    written = tmp_path / "summary.md"
+    result = run_step(summary, {"GITHUB_STEP_SUMMARY": str(written)})
+    assert result.returncode == 0, result.stderr
+    assert written.read_text(encoding="utf-8") == report.read_text(encoding="utf-8")
+
+    upload = _uses(steps, "actions/upload-artifact")
+    assert upload["if"] == "${{ failure() }}"
+    assert upload["with"]["name"] == "fuzz"
+    assert upload["with"]["path"].split() == [".fuzz", ".hypothesis/replay"]
+    assert upload["with"]["include-hidden-files"] is True
+
+
+@pytest.mark.parametrize("open_issue", ["", "42"])
+def test_a_weekly_failure_is_reported(tmp_path, stub, run_step, open_issue):
+    """A weekly failure opens an issue with its examples, or comments on the open one.
+
+    fuzz spec §2 decision 6: as ``ci-floors.yml`` does, the issue is titled
+    ``chore: fuzz failure`` and labelled ``bot``, and its body holds the smallest
+    examples and the link to the run. A pull request reports in its own checks.
+
+    """
+    (step,) = [step for step in _steps() if "gh issue" in step.get("run", "")]
+    assert step["if"] == WEEKLY_FAILURE
+    report = tmp_path / ".fuzz" / "report.md"
+    report.parent.mkdir()
+    report.write_text("# Fuzz Failures\n\nbroken\n", encoding="utf-8")
+    log, body = tmp_path / "gh.log", tmp_path / "body.md"
+    stub(
+        "gh",
+        f'printf "%s\\n" "$*" >> "{log}"\n'
+        f'if [ "$1 $2" = "issue list" ]; then printf "%s" "{open_issue}"; fi\n'
+        "for ((i = 1; i < $#; i++)); do\n"
+        '  if [ "${!i}" = "--body-file" ]; then j=$((i + 1)); '
+        f'cp "${{!j}}" "{body}"; fi\n'
+        "done",
+    )
+    run = "https://github.com/bjlittle/geovista/actions/runs/1"
+    env = {"GH_TOKEN": "token", "REPO": "bjlittle/geovista", "RUN_URL": run}
+    result = run_step(step, env)
+    assert result.returncode == 0, result.stderr
+    calls = log.read_text(encoding="utf-8").splitlines()
+    assert "chore: fuzz failure" in calls[0]
+    if open_issue:
+        assert calls[1].startswith(f"issue comment {open_issue} ")
+    else:
+        assert calls[1].startswith("issue create ")
+        assert "--title chore: fuzz failure" in calls[1]
+        assert "--label bot" in calls[1]
+    text = body.read_text(encoding="utf-8")
+    assert "broken" in text
+    assert run in text
