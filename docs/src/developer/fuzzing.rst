@@ -247,11 +247,15 @@ that directory, so give the directory on the command line:
 Without it, ``pytest`` stops with "Profile 'replay' is not registered".
 
 A failure under Atheris, weekly or on a pull request, is replayed from the run's
-``fuzz`` artifact. Download the artifact at the root of the repository, so that its
-inputs land in :bash:`.fuzz`, then give an input's path to ``fuzz-replay``:
+``fuzz`` artifact. An input is a string of bytes, which the run's strategies and
+version of Hypothesis turn into an example, so check out the run's commit first: a
+change since then may turn it into a different example that passes. Then download the
+artifact at the root of the repository, so that its inputs land in :bash:`.fuzz`, and
+give an input's path to ``fuzz-replay``:
 
 .. code:: console
 
+   $ git checkout $(gh run view <run id> --json headSha --jq .headSha)
    $ gh run download <run id> --name fuzz
    $ pixi run --frozen -e fuzz fuzz-replay .fuzz/<module>/<test>/crash-<hash>
 
