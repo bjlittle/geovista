@@ -202,15 +202,17 @@ def _filter_warnings() -> None:
         warnings.filterwarnings(*parse_warning_filter(entry, escape=False))
 
 
-def smallest(output: str, code: int) -> str:
+def smallest(output: str, code: int, log: Path) -> str:
     """Return the report of a replay: its error and the failing case.
 
     Parameters
     ----------
     output : str
-        What ``pytest`` printed as it replayed the input.
+        What the replay printed.
     code : int
         Its exit code, negative for the signal that ended it.
+    log : Path
+        The fuzzer's log, named when the replay shows no error.
 
     Returns
     -------
@@ -224,10 +226,12 @@ def smallest(output: str, code: int) -> str:
     if errors:
         return textwrap.dedent("\n".join(errors)).strip("\n")
     if code < 0:
-        return f"pytest died of signal {-code} as it replayed the input."
-    if code == 0:
-        return "The input did not fail when pytest replayed it."
-    return f"pytest exited {code} as it replayed the input, showing no failure."
+        ended = f"died of signal {-code}"
+    elif code == 0:
+        ended = "did not fail"
+    else:
+        ended = f"exited {code}, showing no failure"
+    return f"The replay of the input {ended}. See {log}."
 
 
 def _child(node: str, budget: list[str]) -> None:
@@ -316,7 +320,7 @@ def _fuzz(node: str, budget: list[str]) -> tuple[str, str | None]:
     result = subprocess.run(  # noqa: S603
         command, capture_output=True, check=False, cwd=ROOT, text=True
     )
-    return node, smallest(result.stdout + result.stderr, result.returncode)
+    return node, smallest(result.stdout + result.stderr, result.returncode, log)
 
 
 def main(argv: Sequence[str] | None = None) -> int:

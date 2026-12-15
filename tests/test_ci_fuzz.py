@@ -12,7 +12,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tomllib
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import pytest
 import yaml
@@ -20,6 +20,7 @@ import yaml
 from tests.properties.test_suite import NOT_PROPERTIES
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from types import ModuleType
 
 #: The repository root.
@@ -175,13 +176,17 @@ def test_the_budgets(harness):
     assert harness.flags(["--runs", "2000"]) == ["-runs=2000", "-seed=1", "-timeout=60"]
 
 
+#: The fuzzer's log of a property.
+LOG = Path(".fuzz/test_geodesic/test_line_any_input/fuzz.log")
+
+
 def test_the_report_keeps_the_smallest_example(harness):
     """The report keeps the error and the failing case, and nothing else.
 
     fuzz spec §2 decision 6: a failure is shown by its shrunk example.
 
     """
-    assert harness.smallest(FAILED, 1) == (
+    assert harness.smallest(FAILED, 1, LOG) == (
         "AssertionError: broken\n"
         "Failing test case: test_npoints_valid_input(\n"
         "    ends=(180.0, 90.0, 180.0, 90.0),\n"
@@ -202,7 +207,7 @@ def test_the_report_keeps_the_smallest_example_in_colour(harness):
         f"\x1b[1m\x1b[31m{line}\x1b[0m" if line.startswith("E ") else line
         for line in FAILED.split("\n")
     )
-    assert harness.smallest(coloured, 1) == harness.smallest(FAILED, 1)
+    assert harness.smallest(coloured, 1, LOG) == harness.smallest(FAILED, 1, LOG)
 
 
 @pytest.mark.parametrize(
@@ -214,8 +219,16 @@ def test_the_report_keeps_the_smallest_example_in_colour(harness):
     ],
 )
 def test_the_report_names_a_failure_it_cannot_shrink(harness, output, code, says):
-    """A replay that shows no failure is reported as one, with how it ended."""
-    assert says in harness.smallest(output, code)
+    """A replay that shows no failure is reported as one, with how it ended.
+
+    It names the replay, which may die before ``pytest`` runs, and points to the
+    fuzzer's log, which holds libFuzzer's account of the failure.
+
+    """
+    report = harness.smallest(output, code, LOG)
+    assert says in report
+    assert "pytest" not in report
+    assert report.endswith(f"See {LOG}.")
 
 
 @pytest.mark.parametrize("name", ["timeout-1a2b", "oom-1a2b"])
@@ -334,20 +347,25 @@ def test_a_failure_writes_its_examples_and_uploads_its_inputs(tmp_path, run_step
     assert upload["with"]["include-hidden-files"] is True
 
 
-@pytest.mark.parametrize("open_issue", ["", "42"])
-def test_a_weekly_failure_is_reported(tmp_path, stub, run_step, open_issue):
-    """A weekly failure opens an issue with its examples, or comments on the open one.
+#: The run a weekly failure's report links.
+RUN = "https://github.com/bjlittle/geovista/actions/runs/1"
 
-    fuzz spec §2 decision 6: as ``ci-floors.yml`` does, the issue is titled
-    ``chore: fuzz failure`` and labelled ``bot``, and its body holds the smallest
-    examples and the link to the run. A pull request reports in its own checks.
+
+def _report_failure(
+    tmp_path: Path,
+    stub: Callable[[str, str], None],
+    run_step: Callable[
+        [dict[str, Any], dict[str, str]], subprocess.CompletedProcess[str]
+    ],
+    open_issue: str = "",
+) -> tuple[list[str], str]:
+    """Run the step reporting a weekly failure against a stand-in ``gh``.
+
+    Returns the arguments of each call of ``gh``, and the body it was given.
 
     """
     (step,) = [step for step in _steps() if "gh issue" in step.get("run", "")]
     assert step["if"] == WEEKLY_FAILURE
-    report = tmp_path / ".fuzz" / "report.md"
-    report.parent.mkdir()
-    report.write_text("# Fuzz Failures\n\nbroken\n", encoding="utf-8")
     log, body = tmp_path / "gh.log", tmp_path / "body.md"
     stub(
         "gh",
@@ -358,11 +376,26 @@ def test_a_weekly_failure_is_reported(tmp_path, stub, run_step, open_issue):
         f'cp "${{!j}}" "{body}"; fi\n'
         "done",
     )
-    run = "https://github.com/bjlittle/geovista/actions/runs/1"
-    env = {"GH_TOKEN": "token", "REPO": "bjlittle/geovista", "RUN_URL": run}
+    env = {"GH_TOKEN": "token", "REPO": "bjlittle/geovista", "RUN_URL": RUN}
     result = run_step(step, env)
     assert result.returncode == 0, result.stderr
     calls = log.read_text(encoding="utf-8").splitlines()
+    return calls, body.read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("open_issue", ["", "42"])
+def test_a_weekly_failure_is_reported(tmp_path, stub, run_step, open_issue):
+    """A weekly failure opens an issue with its examples, or comments on the open one.
+
+    fuzz spec §2 decision 6: as ``ci-floors.yml`` does, the issue is titled
+    ``chore: fuzz failure`` and labelled ``bot``, and its body holds the smallest
+    examples and the link to the run. A pull request reports in its own checks.
+
+    """
+    report = tmp_path / ".fuzz" / "report.md"
+    report.parent.mkdir()
+    report.write_text("# Fuzz Failures\n\nbroken\n", encoding="utf-8")
+    calls, text = _report_failure(tmp_path, stub, run_step, open_issue)
     assert "chore: fuzz failure" in calls[0]
     if open_issue:
         assert calls[1].startswith(f"issue comment {open_issue} ")
@@ -370,6 +403,18 @@ def test_a_weekly_failure_is_reported(tmp_path, stub, run_step, open_issue):
         assert calls[1].startswith("issue create ")
         assert "--title chore: fuzz failure" in calls[1]
         assert "--label bot" in calls[1]
-    text = body.read_text(encoding="utf-8")
     assert "broken" in text
-    assert run in text
+    assert RUN in text
+
+
+def test_a_weekly_failure_before_the_report_says_so(tmp_path, stub, run_step):
+    """A job that fails before the fuzzing writes its report says to rerun it first.
+
+    Its cause then more likely lies with the runner or the network than with a
+    property, and there is no example to show.
+
+    """
+    _, text = _report_failure(tmp_path, stub, run_step)
+    assert "failed before the fuzzing wrote its report" in text
+    assert "Run the job again first." in text
+    assert RUN in text
