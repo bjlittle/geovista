@@ -74,6 +74,24 @@ def test_the_fuzz_environment():
         assert "fuzz" in pixi["environments"][name]["features"], name
 
 
+def test_atheris_installs_only_where_pypi_has_its_wheels():
+    """The exported conda environment still installs off linux-64.
+
+    PyPI has wheels of ``atheris`` for manylinux x86-64 alone, and no sdist. pip
+    resolves the ``pip:`` section of ``requirements/geovista.yml`` as one, so
+    without a marker nothing in it installs elsewhere, ``geovista`` included.
+
+    """
+    marker = "platform_machine == 'x86_64' and sys_platform == 'linux'"
+    with (ROOT / "requirements" / "geovista.yml").open() as fh:
+        environment = yaml.safe_load(fh)
+    (pip,) = (
+        entry["pip"] for entry in environment["dependencies"] if isinstance(entry, dict)
+    )
+    (line,) = (entry for entry in pip if entry.startswith("atheris"))
+    assert line.endswith(f"; {marker}")
+
+
 @pytest.fixture(scope="module")
 def harness() -> ModuleType:
     """Load the harness from its path, as nothing imports it as a module."""

@@ -82,6 +82,10 @@ jobs:
         run: |
           pixi workspace export conda-explicit-spec --environment ${ENV_NAME} --frozen --ignore-pypi-errors requirements/locks
           pixi workspace export conda-environment --environment ${ENV_NAME} requirements/geovista.yml
+          # atheris has wheels for linux x86-64 alone, and pip installs the pip section
+          # as one. shortcut: pixi's env-markers would carry this marker, but the pixi
+          # schema validate-pyproject reads predates them (pixi 0.86); move it there then
+          sed -i "s/^\(  - atheris[^;]*\)$/\1; platform_machine == 'x86_64' and sys_platform == 'linux'/" requirements/geovista.yml
 
       - name: "convert lock"
         if: ${{ hashFiles('diff.md') }}
