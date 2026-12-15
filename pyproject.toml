@@ -509,9 +509,12 @@ requires-pixi = ">=0.84.2"
 default = { features = ["py314"], solve-group = "default" }
 devs = { features = ["devs", "py314"], solve-group = "default" }
 docs = { features = ["devs", "docs", "py314"], solve-group = "default" }
+# the fuzzing of the property tests under atheris (fuzz spec §4.1)
+fuzz = { features = ["devs", "fuzz", "py314", "test"], solve-group = "default" }
 geovista = { features = [
   "devs",
   "docs",
+  "fuzz",
   "geovista",
   "py314",
   "test",
@@ -669,6 +672,12 @@ cmd = "make serve-html"
 cwd = "docs"
 depends-on = [{ "task" = "make", "args" = ["{{ option }}"] }]
 description = "Build the documentation and start local HTTP server on port:11000"
+
+[tool.pixi.feature.fuzz.pypi-dependencies]
+# the fuzzer of the property tests (fuzz spec §4.1). conda-forge has only 3.0.0,
+# and pypi's wheels are for cpython 3.12 to 3.14 on manylinux x86-64 alone, so it
+# joins no pip extra, which every platform installs
+atheris = ">=3.1.0,<4"
 
 [tool.pixi.feature.geovista.tasks.tests-docs]
 cmd = "pytest --doc_mode"
