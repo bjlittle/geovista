@@ -26,6 +26,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import textwrap
@@ -61,6 +62,10 @@ SEED = 1
 #: The seconds an input may run before libFuzzer fails it as a hang, far inside the
 #: job's limit, as libFuzzer's own default of 20 minutes is not.
 TIMEOUT = 60
+
+#: The seconds a replay has to shrink a failing input, as one can shrink into an input
+#: that hangs, which libFuzzer's timeout does not cover.
+SHRINK = 300
 
 #: The prefixes libFuzzer gives an input that failed.
 FAILURES = ("crash-", "leak-", "oom-", "timeout-")
@@ -266,6 +271,8 @@ def replay(failure: Path) -> int:
         The exit code of ``pytest``.
 
     """
+    # read first, as the property passes when run afresh
+    data = failure.read_bytes()
     # the property tests' conftest registers the "replay" profile
     importlib.import_module("tests.properties.conftest")
     node = _node(failure)
@@ -276,7 +283,7 @@ def replay(failure: Path) -> int:
     _filter_warnings()
     # the input fails, as it did under the fuzzer, and is kept as it does
     with contextlib.suppress(Exception):
-        test.hypothesis.fuzz_one_input(failure.read_bytes())
+        test.hypothesis.fuzz_one_input(data)
     command = [sys.executable, "-m", "pytest", "--hypothesis-profile=replay", node]
     return subprocess.run(command, check=False, cwd=ROOT).returncode  # noqa: S603
 
@@ -317,10 +324,25 @@ def _fuzz(node: str, budget: list[str]) -> tuple[str, str | None]:
         # a replay would hang or exhaust the memory again
         return node, f"libFuzzer stopped {failures[-1]} at its limit. See {log}."
     command = [sys.executable, __file__, "--replay", str(failures[-1])]
-    result = subprocess.run(  # noqa: S603
-        command, capture_output=True, check=False, cwd=ROOT, text=True
-    )
-    return node, smallest(result.stdout + result.stderr, result.returncode, log)
+    # a session of its own, so that a replay stopped at its limit takes its pytest along
+    with subprocess.Popen(  # noqa: S603
+        command,
+        cwd=ROOT,
+        start_new_session=True,
+        stderr=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        text=True,
+    ) as process:
+        try:
+            stdout, stderr = process.communicate(timeout=SHRINK)
+        except subprocess.TimeoutExpired:
+            os.killpg(process.pid, signal.SIGKILL)
+            process.communicate()
+            return node, (
+                f"The replay of {failures[-1]} ran past {SHRINK} seconds, shrinking "
+                f"it. See {log}."
+            )
+    return node, smallest(stdout + stderr, process.returncode, log)
 
 
 def main(argv: Sequence[str] | None = None) -> int:

@@ -11,6 +11,8 @@ import importlib.util
 from pathlib import Path
 import subprocess
 import sys
+import textwrap
+import time
 import tomllib
 from typing import TYPE_CHECKING, Any
 
@@ -255,6 +257,74 @@ def test_an_input_stopped_at_a_limit_is_reported_unreplayed(
     assert len(commands) == 1, "the input was replayed"
     assert name in report
     assert "fuzz.log" in report
+
+
+def _alive(pid: int) -> bool:
+    """Return whether a process runs, counting an unreaped one as gone."""
+    try:
+        stat = Path(f"/proc/{pid}/stat").read_text()
+    except FileNotFoundError:
+        return False
+    return stat.rsplit(")", 1)[1].split()[0] != "Z"
+
+
+def test_a_replay_that_hangs_is_stopped_with_its_pytest(harness, monkeypatch, tmp_path):
+    """A replay that runs past its limit is stopped, its ``pytest`` with it.
+
+    A crash input can shrink into one that hangs, which libFuzzer's timeout does not
+    cover, and the weekly job would then hang until GitHub cancels it, skipping every
+    step that reports the failure. The report names the input and the fuzzer's log.
+
+    """
+    node = "tests/properties/test_line.py::test_line_any_input"
+    out = tmp_path / "out"
+    pid = tmp_path / "pytest.pid"
+    stand_in = tmp_path / "harness.py"
+    stand_in.write_text(
+        textwrap.dedent(
+            f"""\
+            import subprocess, sys, time
+            from pathlib import Path
+            if "--child" in sys.argv:
+                here = Path({str(out)!r}) / "test_line" / "test_line_any_input"
+                (here / "crash-1a2b").touch()
+                sys.exit(77)
+            # the replay's pytest, which inherits its output
+            sleeper = [sys.executable, "-c", "import time; time.sleep(20)"]
+            Path({str(pid)!r}).write_text(str(subprocess.Popen(sleeper).pid))
+            time.sleep(20)
+            """
+        )
+    )
+    monkeypatch.setattr(harness, "OUT", out)
+    monkeypatch.setattr(harness, "__file__", str(stand_in))
+    monkeypatch.setattr(harness, "SHRINK", 1, raising=False)
+    start = time.monotonic()
+    _, report = harness._fuzz(node, ["--runs", "5"])
+    assert time.monotonic() - start < 10, "the replay ran to its end"
+    assert "crash-1a2b" in report
+    assert "fuzz.log" in report
+    end = time.monotonic() + 5
+    while _alive(int(pid.read_text())) and time.monotonic() < end:
+        time.sleep(0.1)
+    assert not _alive(int(pid.read_text())), "the replay's pytest outlived it"
+
+
+def test_a_replay_of_a_missing_input_fails(harness, monkeypatch):
+    """A replay of an input that isn't there fails, and never runs the property.
+
+    Run afresh, the property passes, so a mistyped path or a misplaced artifact would
+    seem to verify a fix.
+
+    """
+
+    def run(*_args: object, **_kwargs: object) -> None:
+        pytest.fail("the property ran")
+
+    monkeypatch.setattr(harness.subprocess, "run", run)
+    missing = harness.OUT / "test_geodesic" / "test_npoints_valid_input" / "crash-0"
+    with pytest.raises(FileNotFoundError):
+        harness.replay(missing)
 
 
 #: The workflow that fuzzes the properties (fuzz spec §4.6).
