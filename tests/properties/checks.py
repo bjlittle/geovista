@@ -95,7 +95,6 @@ def no_nan(values: ArrayLike) -> None:
 
     """
     assert not np.isnan(np.asarray(values, dtype=float)).any(), "NaN from a valid input"
-    assert not (np.asarray(values, dtype=float) > 45).any(), "broken on purpose"
 
 
 def recovered(mesh: pv.PolyData, xs: ArrayLike, ys: ArrayLike) -> None:
