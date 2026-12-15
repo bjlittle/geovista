@@ -58,6 +58,10 @@ SECONDS = 120
 #: The seed of a run of a fixed number of inputs, whose result never varies.
 SEED = 1
 
+#: The seconds an input may run before libFuzzer fails it as a hang, far inside the
+#: job's limit, as libFuzzer's own default of 20 minutes is not.
+TIMEOUT = 60
+
 #: The prefixes libFuzzer gives an input that failed.
 FAILURES = ("crash-", "leak-", "oom-", "timeout-")
 
@@ -108,13 +112,13 @@ def flags(argv: Sequence[str]) -> list[str]:
     -------
     list of str
         ``-runs`` and ``-seed`` for a number of inputs, otherwise
-        ``-max_total_time``, from the seed libFuzzer draws.
+        ``-max_total_time``, from the seed libFuzzer draws, and ``-timeout``.
 
     """
     args = _parser().parse_args(argv)
     if args.runs is not None:
-        return [f"-runs={args.runs}", f"-seed={SEED}"]
-    return [f"-max_total_time={args.seconds}"]
+        return [f"-runs={args.runs}", f"-seed={SEED}", f"-timeout={TIMEOUT}"]
+    return [f"-max_total_time={args.seconds}", f"-timeout={TIMEOUT}"]
 
 
 def targets() -> list[str]:
@@ -305,6 +309,9 @@ def _fuzz(node: str, budget: list[str]) -> tuple[str, str | None]:
     )
     if not failures:
         return node, f"The fuzzer exited {code}, saving no input. See {log}."
+    if failures[-1].name.startswith(("timeout-", "oom-")):
+        # a replay would hang or exhaust the memory again
+        return node, f"libFuzzer stopped {failures[-1]} at its limit. See {log}."
     command = [sys.executable, __file__, "--replay", str(failures[-1])]
     result = subprocess.run(  # noqa: S603
         command, capture_output=True, check=False, cwd=ROOT, text=True

@@ -167,11 +167,12 @@ def test_the_budgets(harness):
     """A weekly run fuzzes for a time from a random seed, a pull request for inputs.
 
     fuzz spec §2 decision 5: 120 seconds a property each week, and 2,000 inputs from
-    seed 1 on a pull request, whose result then never varies.
+    seed 1 on a pull request, whose result then never varies. Either way, an input
+    that runs for over a minute fails as a hang, long before the job's limit.
 
     """
-    assert harness.flags([]) == ["-max_total_time=120"]
-    assert harness.flags(["--runs", "2000"]) == ["-runs=2000", "-seed=1"]
+    assert harness.flags([]) == ["-max_total_time=120", "-timeout=60"]
+    assert harness.flags(["--runs", "2000"]) == ["-runs=2000", "-seed=1", "-timeout=60"]
 
 
 def test_the_report_keeps_the_smallest_example(harness):
@@ -215,6 +216,32 @@ def test_the_report_keeps_the_smallest_example_in_colour(harness):
 def test_the_report_names_a_failure_it_cannot_shrink(harness, output, code, says):
     """A replay that shows no failure is reported as one, with how it ended."""
     assert says in harness.smallest(output, code)
+
+
+@pytest.mark.parametrize("name", ["timeout-1a2b", "oom-1a2b"])
+def test_an_input_stopped_at_a_limit_is_reported_unreplayed(
+    harness, monkeypatch, tmp_path, name
+):
+    """A hang or an exhausted memory is named from the log, never replayed.
+
+    The replay would hang or exhaust the memory again, and on the weekly run hold the
+    job until GitHub cancels it, skipping every step that reports the failure.
+
+    """
+    node = "tests/properties/test_line.py::test_line_any_input"
+    commands: list[list[str]] = []
+
+    def run(command: list[str], **_kwargs: object) -> subprocess.CompletedProcess[str]:
+        commands.append(command)
+        (harness.artifacts(node) / name).touch()
+        return subprocess.CompletedProcess(command, 70, "", "")
+
+    monkeypatch.setattr(harness, "OUT", tmp_path)
+    monkeypatch.setattr(harness.subprocess, "run", run)
+    _, report = harness._fuzz(node, ["--runs", "5"])
+    assert len(commands) == 1, "the input was replayed"
+    assert name in report
+    assert "fuzz.log" in report
 
 
 #: The workflow that fuzzes the properties (fuzz spec §4.6).
