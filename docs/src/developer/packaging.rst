@@ -427,6 +427,23 @@ The following tasks are defined for each of our features:
    |                |                                |                                                                                       |
    |                |                                | This task is an alias for the :bash:`make serve-html` command.                        |
    +----------------+--------------------------------+---------------------------------------------------------------------------------------+
+   | ``{fuzz}``     | ``fuzz``                       | Fuzz every property test under Atheris, for 120 seconds each from a random seed,      |
+   |                |                                | or for ``--runs`` inputs each from seed 1, as a pull request does e.g.,               |
+   |                |                                |                                                                                       |
+   |                |                                | .. code:: console                                                                     |
+   |                |                                |                                                                                       |
+   |                |                                |    $ pixi run fuzz --runs 2000                                                        |
+   |                |                                |                                                                                       |
+   |                |                                | See :ref:`tippy-gv-developer-fuzzing-running`.                                        |
+   |                +--------------------------------+---------------------------------------------------------------------------------------+
+   |                | ``fuzz-replay``                | Replay an input that failed the fuzzer through ``pytest``, which prints its smallest  |
+   |                |                                | example e.g.,                                                                         |
+   |                |                                |                                                                                       |
+   |                |                                | .. code:: console                                                                     |
+   |                |                                |                                                                                       |
+   |                |                                |    $ pixi run fuzz-replay .fuzz/<module>/<test>/crash-<hash>                          |
+   |                |                                |                                                                                       |
+   +----------------+--------------------------------+---------------------------------------------------------------------------------------+
    | ``{geovista}`` | ``tests-docs``                 | Perform documentation image tests of ``pyvista-plot`` directive static scenes e.g.,   |
    |                |                                |                                                                                       |
    |                |                                | .. code:: console                                                                     |

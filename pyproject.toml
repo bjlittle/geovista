@@ -685,6 +685,14 @@ description = "Build the documentation and start local HTTP server on port:11000
 # joins no pip extra, which every platform installs
 atheris = ">=3.1.0,<4"
 
+[tool.pixi.feature.fuzz.tasks.fuzz]
+cmd = "python fuzz/harness.py"
+description = "Fuzz every property under Atheris, for 120 seconds each, or for --runs inputs from seed 1"
+
+[tool.pixi.feature.fuzz.tasks.fuzz-replay]
+cmd = "python fuzz/harness.py --replay"
+description = "Replay an input that failed the fuzzer through pytest, printing its smallest example"
+
 [tool.pixi.feature.geovista.tasks.tests-docs]
 cmd = "pytest --doc_mode"
 depends-on = [

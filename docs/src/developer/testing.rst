@@ -40,6 +40,8 @@ infrastructure.
     :target: https://github.com/bjlittle/geovista/actions/workflows/ci-tests-pypi.yml
 .. |ci-floors| image:: https://github.com/bjlittle/geovista/actions/workflows/ci-floors.yml/badge.svg
     :target: https://github.com/bjlittle/geovista/actions/workflows/ci-floors.yml
+.. |ci-fuzz| image:: https://github.com/bjlittle/geovista/actions/workflows/ci-fuzz.yml/badge.svg
+    :target: https://github.com/bjlittle/geovista/actions/workflows/ci-fuzz.yml
 .. |ci-spec| image:: https://github.com/bjlittle/geovista/actions/workflows/ci-spec-status.yml/badge.svg
     :target: https://github.com/bjlittle/geovista/actions/workflows/ci-spec-status.yml
 
@@ -176,6 +178,17 @@ The following testing workflows are available:
    |             | .. code:: console                                                                                             |
    |             |                                                                                                               |
    |             |    $ gh workflow run ci-floors.yml                                                                            |
+   +-------------+---------------------------------------------------------------------------------------------------------------+
+   | |ci-fuzz|   | The `ci-fuzz.yml`_ :fab:`github` Action fuzzes the property tests under Atheris each week and on every        |
+   |             | ``pull-request``, as :ref:`tippy-gv-developer-fuzzing-running` describes. Its check is reported, never        |
+   |             | required. A failing weekly run opens a :fab:`github` Issue titled ``chore: fuzz failure`` with the smallest   |
+   |             | example of each failure, or comments on the open one.                                                         |
+   |             |                                                                                                               |
+   |             | To run it by hand:                                                                                            |
+   |             |                                                                                                               |
+   |             | .. code:: console                                                                                             |
+   |             |                                                                                                               |
+   |             |    $ gh workflow run ci-fuzz.yml                                                                              |
    +-------------+---------------------------------------------------------------------------------------------------------------+
    | |ci-spec|   | The `ci-spec-status.yml`_ :fab:`github` Action checks the work that each design specification status cites,   |
    |             | by asking :fab:`github` about each pull request and issue it references. See :ref:`tippy-gv-developer-specs`. |
@@ -1238,6 +1251,7 @@ ceiling it keeps in the full run.
 .. _Workflow Artifact: https://docs.github.com/en/actions/concepts/workflows-and-actions/workflow-artifacts
 .. _ci-benchmarks.yml: https://github.com/bjlittle/geovista/blob/main/.github/workflows/ci-benchmarks.yml
 .. _ci-floors.yml: https://github.com/bjlittle/geovista/blob/main/.github/workflows/ci-floors.yml
+.. _ci-fuzz.yml: https://github.com/bjlittle/geovista/blob/main/.github/workflows/ci-fuzz.yml
 .. _ci-locks.yml: https://github.com/bjlittle/geovista/blob/main/.github/workflows/ci-locks.yml
 .. _ci-spec-status.yml: https://github.com/bjlittle/geovista/blob/main/.github/workflows/ci-spec-status.yml
 .. _ci-tests.yml: https://github.com/bjlittle/geovista/blob/main/.github/workflows/ci-tests.yml
