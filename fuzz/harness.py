@@ -24,6 +24,7 @@ import contextlib
 import importlib
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -59,6 +60,9 @@ SEED = 1
 
 #: The prefixes libFuzzer gives an input that failed.
 FAILURES = ("crash-", "leak-", "oom-", "timeout-")
+
+#: The ANSI escapes of coloured output, as ``PY_COLORS`` asks of ``pytest``.
+COLOUR = re.compile(r"\x1b\[[0-9;]*m")
 
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
@@ -211,7 +215,8 @@ def smallest(output: str, code: int) -> str:
         Hypothesis found, or how the replay ended if it shows none.
 
     """
-    errors = [line[1:] for line in output.split("\n") if line.startswith("E ")]
+    lines = COLOUR.sub("", output).split("\n")
+    errors = [line[1:] for line in lines if line.startswith("E ")]
     if errors:
         return textwrap.dedent("\n".join(errors)).strip("\n")
     if code < 0:

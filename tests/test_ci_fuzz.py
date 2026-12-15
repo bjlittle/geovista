@@ -172,6 +172,20 @@ def test_the_report_keeps_the_smallest_example(harness):
     )
 
 
+def test_the_report_keeps_the_smallest_example_in_colour(harness):
+    """The report reads the example from coloured output, as on GitHub Actions.
+
+    fuzz spec §2 decision 6: the workflow sets ``PY_COLORS``, so ``pytest`` wraps
+    each error line in ANSI escapes, which the report leaves out.
+
+    """
+    coloured = "\n".join(
+        f"\x1b[1m\x1b[31m{line}\x1b[0m" if line.startswith("E ") else line
+        for line in FAILED.split("\n")
+    )
+    assert harness.smallest(coloured, 1) == harness.smallest(FAILED, 1)
+
+
 @pytest.mark.parametrize(
     ("output", "code", "says"),
     [
