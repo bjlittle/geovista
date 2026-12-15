@@ -456,14 +456,40 @@ Each carries the grammar of items spec §3.2.
    latitude just past 90 from rounding is refused, allowed or clamped; and which
    constructors it covers, with the radians that `npoints` accepts.
 
+2. **❓ Open** (🔎 2026-12-15, {pull}`3097` · 🎯 row 4 of §9 · 🎫 {issue}`3098`) — **A run of
+   some properties deletes the saved inputs of all.** The harness clears `.fuzz` at the
+   start of every run, so fuzzing a fixed property again loses the rest of a downloaded
+   `fuzz` artifact, and its report.
+
+3. **❓ Open** (🔎 2026-12-15, {pull}`3097` · 🎯 row 4 of §9 · 🎫 {issue}`3099`) — **A module
+   `geovista` imports at call time is not instrumented.** `atheris.instrument_imports`
+   covers only the modules imported while the harness loads a property, so libFuzzer gets
+   no coverage from one such as `geovista.core`, which `geovista.transform` imports as it
+   runs. No property reaches one yet.
+
+4. **❓ Open** (🔎 2026-12-15, {pull}`3097` · 🎯 row 5 of §9 · 🎫 {issue}`3100`) — **`atheris`
+   has no wheels for CPython 3.15.** The `fuzz` and `geovista` environments track the
+   newest Python, so they won't solve on 3.15 until `atheris` publishes wheels for it
+   ([google/atheris#114](https://github.com/google/atheris/issues/114)), unless the `fuzz`
+   feature stays on 3.14 meanwhile.
+
+5. **❓ Open** (🔎 2026-12-15, {pull}`3097` · 🎯 row 6 of §9 · 🎫 {issue}`3101`) —
+   **`ci-locks.yml` adds the marker of `atheris`.** pixi's `env-markers` would carry it
+   from the manifest into `requirements/geovista.yml`, but SchemaStore's pixi schema,
+   which `validate-pyproject` reads, is at pixi 0.81 and lacks the key, which pixi added
+   in 0.86.
+
 (fuzz-spec-9)=
 ## 9. Roadmap
 
 | # | Scope | Status |
 |---|---|---|
 | 1 | The property tests: `hypothesis` (§4.1), the strategies (§4.2), the properties of the `bridge` constructors and the `geodesic` entry points (§4.3, §4.4), and the developer page (§4.8) | ✅ landed (2026-12-14, {pull}`3087`) |
-| 2 | The fuzzing: the `fuzz` feature and environment (§4.1), the harness (§4.5), the workflow (§4.6), the tasks (§4.7), and the page's account of them (§4.8) · 🔗 after row 1 | 📋 not started |
+| 2 | The fuzzing: the `fuzz` feature and environment (§4.1), the harness (§4.5), the workflow (§4.6), the tasks (§4.7), and the page's account of them (§4.8) · 🔗 after row 1 | ✅ landed (2026-12-15, {pull}`3097`) |
 | 3 | Latitudes beyond ±90°: the rule refusing them, added to the positions spec, the fix in `geodesic` and `bridge`, and the properties that check it (§4.3, §8 item 1) · 🔗 after row 1 | 📋 not started |
+| 4 | The harness's follow-ups: a run of some properties keeps the inputs of the rest, and the modules `geovista` imports at call time are instrumented (§4.5, §8 items 2 and 3) · 🔗 after row 2 | 📋 not started |
+| 5 | The `fuzz` feature on CPython 3.15 (§4.1, §8 item 4) | 💡 candidate: `atheris` publishes wheels for CPython 3.15 |
+| 6 | The marker of `atheris` moved into the manifest's `env-markers`, and the edit in `ci-locks.yml` withdrawn (§4.1, §8 item 5) | 💡 candidate: SchemaStore's pixi schema has `env-markers` |
 
 Statuses follow docs spec §3.6. Each row lands in a pull request of its own. Row 1 is
 worth having on its own: its properties catch {issue}`3081` on every pull request. Row 2
@@ -472,6 +498,10 @@ lands. Row 3 owes §8 item 1. Its pull request first adds the rule to the positi
 a small amendment that may share the pull request (workflow rule 2.1), with the decision
 and the row the positions spec needs for it, then fixes {issue}`3082` and adds the
 property, so the rule, its fix and its check land together.
+
+Row 4 owes §8 items 2 and 3, left by the review of row 2. Rows 5 and 6 owe §8 items 4
+and 5, and wait on other projects, `atheris` and SchemaStore, so each is a `candidate`
+(items spec §2 decision 8), revisited by hand.
 
 (fuzz-spec-10)=
 ## 10. References
@@ -498,12 +528,12 @@ Each row follows ledger spec §3.4.
 | Decision | Row | Status | Evidence |
 |---|---|---|---|
 | §2 decision 1 | row 1 of §9 | ✅ verified (2026-12-14, {pull}`3087`) | `tests/properties/test_geodesic.py`, `tests/properties/test_bridge.py`, `tests/properties/test_checks.py` |
-| §2 decision 2 | row 2 of §9 | ⏳ pending | |
+| §2 decision 2 | row 2 of §9 | ✅ verified (2026-12-15, {pull}`3097`) | `tests/test_ci_fuzz.py` |
 | §2 decision 3 | row 1 of §9 | ✅ verified (2026-12-14, {pull}`3087`) | `tests/properties/test_suite.py`, `tests/test_ci_tests.py` |
 | §2 decision 4 | row 1 of §9 | ✅ verified (2026-12-14, {pull}`3087`) | `tests/properties/test_strategies.py` |
-| §2 decision 5 | row 2 of §9 | ⏳ pending | |
-| §2 decision 6 | row 2 of §9 | ⏳ pending | |
-| §2 decision 7 | row 2 of §9 | ⏳ pending | |
+| §2 decision 5 | row 2 of §9 | ✅ verified (2026-12-15, {pull}`3097`) | `tests/test_ci_fuzz.py` |
+| §2 decision 6 | row 2 of §9 | ✅ verified (2026-12-15, {pull}`3097`) | `tests/test_ci_fuzz.py` |
+| §2 decision 7 | row 2 of §9 | ✍️ signed off (2026-12-15, {user}`bjlittle`, {pull}`3097`) | Checked in review that neither the `fuzz properties` check of `ci-fuzz.yml` nor its weekly run is among the required checks of `main`. |
 | §2 decision 8 | row 1 of §9 | ✅ verified (2026-12-14, {pull}`3087`) | `tests/properties/test_suite.py` |
 | §2 decision 9 | row 3 of §9 | ⏳ pending | |
-| §2 decision 10 | row 2 of §9 | ⏳ pending | |
+| §2 decision 10 | row 2 of §9 | ✍️ signed off (2026-12-15, {user}`bjlittle`, {pull}`3097`) | Checked in review that the page says what each technique is, with references, why `geovista` uses them, how they follow `pyvista`, how they run, and how to write a property and reproduce a failure. |

@@ -34,6 +34,10 @@ WORKFLOW = ROOT / ".github" / "workflows" / "ci-locks.yml"
 JOB = "pixi-update"
 #: The step running ``pixi update``.
 UPDATE = "refresh pixi manifest"
+#: The step exporting the lock and the conda environment.
+EXPORT = "refresh lock and yml"
+#: The marker of a PyPI package with wheels for linux x86-64 alone.
+LINUX_X86_64 = "platform_machine == 'x86_64' and sys_platform == 'linux'"
 #: The step reporting a failed update.
 REPORT = "report failure"
 #: When the report runs: a failed run of the schedule, not one started by hand.
@@ -96,6 +100,31 @@ def test_a_failed_update_keeps_pixis_error(tmp_path, stub, run_step):
     assert result.returncode != 0, "a failed update passed its step"
     assert ERROR in (tmp_path / "update.err").read_text(encoding="utf-8")
     assert ERROR in result.stdout + result.stderr, "the error left the step's log"
+
+
+def test_the_exported_environment_installs_atheris_on_linux_alone(
+    tmp_path, stub, run_step
+):
+    """The export marks ``atheris``, whose wheels are for linux x86-64 alone.
+
+    pip resolves the ``pip:`` section of ``requirements/geovista.yml`` as one, so
+    an unmarked ``atheris`` fails it all elsewhere, ``geovista`` included.
+    """
+    stub(
+        "pixi",
+        'case "$*" in *conda-environment*) mkdir -p requirements && printf '
+        '"dependencies:\\n- pip:\\n  - -e .\\n  - atheris>=3.1.0, <4\\n" '
+        '> "${@: -1}";; esac',
+    )
+
+    result = run_step(_step(EXPORT), {"ENV_NAME": "geovista"})
+
+    assert result.returncode == 0, result.stderr
+    environment = yaml.safe_load(
+        (tmp_path / "requirements" / "geovista.yml").read_text()
+    )
+    (pip,) = (entry["pip"] for entry in environment["dependencies"])
+    assert pip == ["-e .", f"atheris>=3.1.0, <4; {LINUX_X86_64}"]
 
 
 def test_the_report_runs_on_a_failed_weekly_run_alone():

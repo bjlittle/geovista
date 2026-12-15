@@ -2,6 +2,7 @@ prune .github
 prune benchmarks
 prune changelog
 prune docs
+prune fuzz
 prune joss
 prune requirements
 recursive-include requirements *.txt

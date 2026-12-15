@@ -47,6 +47,7 @@ PACKAGING = "packaging"
 FEATURE_PAGES = {
     "default": "testing",
     "docs": "documentation",
+    "fuzz": "fuzzing",
     "geovista": "documentation",
     "test": "testing",
 }

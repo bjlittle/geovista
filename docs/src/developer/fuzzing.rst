@@ -40,7 +40,8 @@ earlier input reached, and mutates it further. :cite:t:`manes-2021` survey the f
 and :cite:t:`zeller-2024` teach it with code that runs.
 
 A fuzzer on its own reports only a crash. A property also says what the answer must
-be, so it catches a wrong answer that raises nothing.
+be, so it catches a wrong answer that raises nothing. ``geovista`` joins the two, as
+Atheris drives its property tests.
 
 
 .. _gv-developer-fuzzing-why:
@@ -85,6 +86,67 @@ asks that what is added be worth having on its own merits.
 writes its properties with Hypothesis too. ``pyvista`` lists ``hypothesis`` among its
 test dependencies and uses it across `its tests`_, for its filters, geometric objects,
 readers and themes among others. It runs no fuzzer.
+
+
+.. _gv-developer-fuzzing-running:
+.. _tippy-gv-developer-fuzzing-running:
+
+:fa:`gears` How They Run
+------------------------
+
+The property tests run with the unit tests on every pull request, under Hypothesis's
+``ci`` profile, and are required as the unit tests are.
+
+Atheris fuzzes the same tests. :bash:`fuzz/harness.py` fuzzes each property in a
+process of its own, with ``geovista`` instrumented so that Atheris steers by the code of
+``geovista`` each input reaches (fuzz spec §2 decision 2). The `ci-fuzz.yml`_ workflow
+runs the harness:
+
+- each week, for 120 seconds on each property from a random seed, fuzzing one property
+  on each core;
+- on every pull request, for 2,000 inputs on each property from seed 1, so the result is
+  the same on every run, and a change that breaks the harness fails on its own pull
+  request (fuzz spec §2 decision 5).
+
+Its check is reported and never required, as with the benchmarks
+(fuzz spec §2 decision 7). When an input fails a property, the harness replays it
+through ``pytest``, which shrinks it and prints the smallest example. A failed run
+writes each example to its job summary, and uploads the failing inputs and the example
+database as its ``fuzz`` artifact. A weekly run that fails also opens a :fab:`github`
+Issue titled ``chore: fuzz failure``, or comments on the one already open
+(fuzz spec §2 decision 6).
+
+The ``fuzz`` environment installs ``atheris`` from PyPI, for ``linux-64`` alone, and has
+two tasks:
+
+.. table:: Pixi Tasks
+   :align: center
+   :widths: 1 3
+
+   +--------------------------+--------------------------------------------------------------------------------------+
+   | Pixi Task                | Description                                                                          |
+   +==========================+======================================================================================+
+   | :guilabel:`fuzz`         | Fuzz every property under Atheris for 120 seconds each, from a random seed. The      |
+   |                          | failing inputs and a log of each property go under :bash:`.fuzz`, and the smallest   |
+   |                          | example of each failure in :bash:`.fuzz/report.md`. Give ``--runs`` to fuzz each     |
+   |                          | property for that many inputs from seed 1, as a pull request does, ``--seconds`` to  |
+   |                          | fuzz for another time, ``--jobs`` to set how many are fuzzed at once, or node ids to |
+   |                          | fuzz only those e.g.,                                                                |
+   |                          |                                                                                      |
+   |                          | .. code:: console                                                                    |
+   |                          |                                                                                      |
+   |                          |    $ pixi run --frozen -e fuzz fuzz --runs 2000                                      |
+   |                          |                                                                                      |
+   +--------------------------+--------------------------------------------------------------------------------------+
+   | :guilabel:`fuzz-replay`  | Replay an input that failed the fuzzer through ``pytest``, which prints its smallest |
+   |                          | example e.g.,                                                                        |
+   |                          |                                                                                      |
+   |                          | .. code:: console                                                                    |
+   |                          |                                                                                      |
+   |                          |    $ pixi run --frozen -e fuzz fuzz-replay \                                         |
+   |                          |        .fuzz/test_geodesic/test_npoints_valid_input/crash-<hash>                     |
+   |                          |                                                                                      |
+   +--------------------------+--------------------------------------------------------------------------------------+
 
 
 .. _gv-developer-fuzzing-writing:
@@ -184,6 +246,23 @@ that directory, so give the directory on the command line:
 
 Without it, ``pytest`` stops with "Profile 'replay' is not registered".
 
+A failure under Atheris, weekly or on a pull request, is replayed from the run's
+``fuzz`` artifact. An input is a string of bytes, which the run's strategies and
+version of Hypothesis turn into an example, so check out the run's commit first: a
+change since then may turn it into a different example that passes. Then download the
+artifact at the root of the repository, so that its inputs land in :bash:`.fuzz`, and
+give an input's path to ``fuzz-replay``:
+
+.. code:: console
+
+   $ git checkout $(gh run view <run id> --json headSha --jq .headSha)
+   $ gh run download <run id> --name fuzz
+   $ pixi run --frozen -e fuzz fuzz-replay .fuzz/<module>/<test>/crash-<hash>
+
+The replay prints the smallest example, as the job summary did, and keeps it in
+:bash:`.hypothesis/replay`, where the ``replay`` profile tries it first while you fix
+the failure.
+
 
 .. _gv-developer-fuzzing-references:
 .. _tippy-gv-developer-fuzzing-references:
@@ -207,6 +286,7 @@ Without it, ``pytest`` stops with "Profile 'replay' is not registered".
 
 
 .. _Atheris: https://github.com/google/atheris
+.. _ci-fuzz.yml: https://github.com/bjlittle/geovista/blob/main/.github/workflows/ci-fuzz.yml
 .. _Hypothesis: https://hypothesis.readthedocs.io/
 .. _OpenSSF Scorecard: https://github.com/ossf/scorecard/blob/main/docs/checks.md#fuzzing
 .. _its tests: https://github.com/pyvista/pyvista/tree/main/tests

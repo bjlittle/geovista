@@ -1,0 +1,7 @@
+Added fuzzing of the property tests under Atheris, in a new ``fuzz`` pixi
+environment. Every property is fuzzed for 120 seconds each week, and for 2,000
+inputs on each pull request. The job summary shows a failure by its smallest
+example, the failing inputs are uploaded for ``fuzz-replay``, and a weekly
+failure opens an issue. :ref:`How They Run <tippy-gv-developer-fuzzing-running>`
+explains it. This lands row 2 of fuzz spec §9, towards the Fuzzing check of
+:issue:`3079`. (:user:`claude`)
