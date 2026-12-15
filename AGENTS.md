@@ -57,6 +57,9 @@ pre-commit install`, then `pre-commit run --files <paths>` before pushing.
 ⚠️ The hook calls a bare `pre-commit`, absent from `PATH` outside the
 environment, so `git commit` aborts with "`pre-commit` not found" — commit
 through it instead: `pixi run --frozen -e geovista git commit ...`.
+⚠️ `validate-pyproject` checks `[tool.pixi]` against SchemaStore's pixi schema, which
+lags pixi (0.81 against `env-markers`, added in 0.86, #3097), so a newer manifest key
+fails the hook and `pre-commit.ci` even though pixi takes it. Run the hook before relying on one.
 
 ⚠️ **`mypy` checks the whole package, and no override may ignore a module.**
 The hook is `local`, running `pixi run --frozen -e geovista mypy` in the locked
@@ -83,6 +86,8 @@ silently drops the coverage and the job still exits 0. `tests/docs` does this
 with `--browser-strict`; follow the pattern for any new guarded suite.
 
 ⚠️ **`bash -l {0}` drops errexit.** Enable it, or keep the real check last.
+**Six workflows set `PY_COLORS`**, so `pytest` output captured in CI carries ANSI escapes
+that a local run lacks: strip them before parsing it (#3097).
 **Git path gates need `-z`, NUL splitting and `--no-renames`** (#2789, #2791).
 Capture bytes, then decode with `surrogateescape`: text mode changes CR to LF (#2824).
 Split on NUL or LF, never `str.splitlines()` (U+2028, #2823).
@@ -175,4 +180,4 @@ Every Python file must begin with this header, and include `from __future__ impo
 
 ---
 
-**Last Updated**: 12 December 2026
+**Last Updated**: 15 December 2026

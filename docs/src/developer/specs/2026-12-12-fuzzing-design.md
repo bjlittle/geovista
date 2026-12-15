@@ -462,7 +462,7 @@ Each carries the grammar of items spec §3.2.
 | # | Scope | Status |
 |---|---|---|
 | 1 | The property tests: `hypothesis` (§4.1), the strategies (§4.2), the properties of the `bridge` constructors and the `geodesic` entry points (§4.3, §4.4), and the developer page (§4.8) | ✅ landed (2026-12-14, {pull}`3087`) |
-| 2 | The fuzzing: the `fuzz` feature and environment (§4.1), the harness (§4.5), the workflow (§4.6), the tasks (§4.7), and the page's account of them (§4.8) · 🔗 after row 1 | 🚧 in progress ({pull}`3097`) |
+| 2 | The fuzzing: the `fuzz` feature and environment (§4.1), the harness (§4.5), the workflow (§4.6), the tasks (§4.7), and the page's account of them (§4.8) · 🔗 after row 1 | ✅ landed (2026-12-15, {pull}`3097`) |
 | 3 | Latitudes beyond ±90°: the rule refusing them, added to the positions spec, the fix in `geodesic` and `bridge`, and the properties that check it (§4.3, §8 item 1) · 🔗 after row 1 | 📋 not started |
 
 Statuses follow docs spec §3.6. Each row lands in a pull request of its own. Row 1 is
@@ -498,12 +498,12 @@ Each row follows ledger spec §3.4.
 | Decision | Row | Status | Evidence |
 |---|---|---|---|
 | §2 decision 1 | row 1 of §9 | ✅ verified (2026-12-14, {pull}`3087`) | `tests/properties/test_geodesic.py`, `tests/properties/test_bridge.py`, `tests/properties/test_checks.py` |
-| §2 decision 2 | row 2 of §9 | ⏳ pending | |
+| §2 decision 2 | row 2 of §9 | ✅ verified (2026-12-15, {pull}`3097`) | `tests/test_ci_fuzz.py` |
 | §2 decision 3 | row 1 of §9 | ✅ verified (2026-12-14, {pull}`3087`) | `tests/properties/test_suite.py`, `tests/test_ci_tests.py` |
 | §2 decision 4 | row 1 of §9 | ✅ verified (2026-12-14, {pull}`3087`) | `tests/properties/test_strategies.py` |
-| §2 decision 5 | row 2 of §9 | ⏳ pending | |
-| §2 decision 6 | row 2 of §9 | ⏳ pending | |
-| §2 decision 7 | row 2 of §9 | ⏳ pending | |
+| §2 decision 5 | row 2 of §9 | ✅ verified (2026-12-15, {pull}`3097`) | `tests/test_ci_fuzz.py` |
+| §2 decision 6 | row 2 of §9 | ✅ verified (2026-12-15, {pull}`3097`) | `tests/test_ci_fuzz.py` |
+| §2 decision 7 | row 2 of §9 | ✍️ signed off (2026-12-15, {user}`bjlittle`, {pull}`3097`) | Checked in review that neither the `fuzz properties` check of `ci-fuzz.yml` nor its weekly run is among the required checks of `main`. |
 | §2 decision 8 | row 1 of §9 | ✅ verified (2026-12-14, {pull}`3087`) | `tests/properties/test_suite.py` |
 | §2 decision 9 | row 3 of §9 | ⏳ pending | |
-| §2 decision 10 | row 2 of §9 | ⏳ pending | |
+| §2 decision 10 | row 2 of §9 | ✍️ signed off (2026-12-15, {user}`bjlittle`, {pull}`3097`) | Checked in review that the page says what each technique is, with references, why `geovista` uses them, how they follow `pyvista`, how they run, and how to write a property and reproduce a failure. |
