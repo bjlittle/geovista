@@ -52,7 +52,7 @@ jobs:
       # the cache of the other jobs that install it
       - name: 'setup pixi'
         if: ${{ ! contains(fromJSON(env.LABELS), 'skip-changelog') }}
-        uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e
+        uses: prefix-dev/setup-pixi@d1af373bdf6d2a003fc7eb787cdc422fc85ab0aa
         with:
           environments: "test"
           frozen: true
