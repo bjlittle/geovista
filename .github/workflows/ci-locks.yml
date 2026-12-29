@@ -49,7 +49,7 @@ jobs:
           echo "ENV_NAME=${{ env.NAME }}" >> ${GITHUB_ENV}
 
       - name: "setup pixi"
-        uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e
+        uses: prefix-dev/setup-pixi@d1af373bdf6d2a003fc7eb787cdc422fc85ab0aa
         with:
           run-install: false
 
@@ -96,7 +96,7 @@ jobs:
       - name: "create pull-request"
         id: cpr
         if: ${{ hashFiles('diff.md') }}
-        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1
+        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03
         with:
           token: ${{ secrets.GEOVISTA_BOT_TOKEN }}
           add-paths: |

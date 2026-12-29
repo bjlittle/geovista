@@ -84,7 +84,7 @@ jobs:
 
       - name: "setup pixi"
         if: ${{ steps.changed.outputs.watched == 'true' }}
-        uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e
+        uses: prefix-dev/setup-pixi@d1af373bdf6d2a003fc7eb787cdc422fc85ab0aa
         with:
           environments: "test"
           frozen: true
@@ -142,7 +142,7 @@ jobs:
 
       - name: "setup pixi"
         if: ${{ steps.changed.outputs.specs == 'true' }}
-        uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e
+        uses: prefix-dev/setup-pixi@d1af373bdf6d2a003fc7eb787cdc422fc85ab0aa
         with:
           environments: "test"
           frozen: true
@@ -170,7 +170,7 @@ jobs:
           persist-credentials: false
 
       - name: "setup pixi"
-        uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e
+        uses: prefix-dev/setup-pixi@d1af373bdf6d2a003fc7eb787cdc422fc85ab0aa
         with:
           environments: "test"
           frozen: true
@@ -200,7 +200,7 @@ jobs:
       # exit code 2 is GitHub being unreachable, which is not worth an issue
       - name: "report failure"
         if: ${{ steps.check.outputs.exit_code == '1' }}
-        uses: peter-evans/create-issue-from-file@fca9117c27cdc29c6c4db3b86c48e4115a786710
+        uses: peter-evans/create-issue-from-file@317443de07254248210a7c9e4ecd6633ed4822fa
         with:
           title: "chore: specification status drift"
           content-filepath: ./status.md
