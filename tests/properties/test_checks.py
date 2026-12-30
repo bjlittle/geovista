@@ -138,3 +138,11 @@ def test_recovered_ignores_longitude_at_a_pole():
     """A longitude is not checked beyond ±89.99, where it is lost."""
     mesh = Transform.from_points([10.0], [89.995])
     recovered(mesh, [100.0], [89.995])
+
+
+def test_recovered_at_the_antimeridian():
+    """A longitude that geovista wraps to -180 is recovered there, and no other is."""
+    mesh = Transform.from_points([179.9998], [0.0])
+    recovered(mesh, [179.9998], [0.0])
+    with pytest.raises(AssertionError, match="none of the positions"):
+        recovered(mesh, [179.99], [0.0])

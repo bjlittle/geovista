@@ -1,0 +1,5 @@
+Fixed the property tests of the ``bridge`` constructors, which failed a
+longitude within 0.0018° of +180 because ``geovista`` moves it to -180, as
+:func:`geovista.common.wrap` documents. The weekly fuzzing found the failure
+(:issue:`3118`). The properties now compare each longitude as ``wrap`` gives
+it. (:user:`claude`)

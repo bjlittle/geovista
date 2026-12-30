@@ -15,12 +15,12 @@ checks that follow.
 
 from __future__ import annotations
 
-from hypothesis import given
+from hypothesis import example, given
 from hypothesis import strategies as st
 import numpy as np
 
 from geovista.bridge import Transform
-from geovista.common import from_cartesian
+from geovista.common import from_cartesian, wrap
 
 from .checks import ATOL, POLE, no_nan, recovered, returns, returns_or_refuses
 from .strategies import coordinates, latitudes, longitudes, positions
@@ -155,13 +155,19 @@ def test_from_points_any_input(lonlats):
 
 
 @given(lonlats=positions(1, 8))
+@example(lonlats=([180.0, 180.0, 179.99922752364012], [90.0, 90.0, 0.0]))
 def test_from_points_valid_input(lonlats):
-    """``from_points`` keeps each latitude, and each longitude away from a pole."""
+    """``from_points`` keeps each latitude, and each longitude away from a pole.
+
+    A longitude is compared as ``wrap`` gives it, which moves one within its tolerance
+    of +180 to -180.
+
+    """
     xs, ys = map(np.asarray, lonlats)
     lons, lats = from_cartesian(returns(Transform.from_points, xs, ys))[:, :2].T
     assert np.allclose(lats, ys, rtol=0, atol=ATOL)
     away = np.abs(ys) < POLE
-    assert (np.abs((lons[away] - xs[away] + 180) % 360 - 180) < ATOL).all()
+    assert (np.abs((lons[away] - wrap(xs[away]) + 180) % 360 - 180) < ATOL).all()
 
 
 @given(axes=st.one_of(AXES, st.tuples(_any(5), _any(5))))
@@ -171,6 +177,7 @@ def test_from_1d_any_input(axes):
 
 
 @given(axes=AXES)
+@example(axes=([180.0, 179.99980956418324], [90.0, 0.0]))
 def test_from_1d_valid_input(axes):
     """``from_1d`` builds a mesh without a NaN point, whose points are the grid's."""
     mesh = returns(Transform.from_1d, *axes)
@@ -185,6 +192,7 @@ def test_from_2d_any_input(grid):
 
 
 @given(grid=GRID)
+@example(grid=np.meshgrid([179.9995530072381, 180.0], [0.0, 90.0]))
 def test_from_2d_valid_input(grid):
     """``from_2d`` builds a mesh without a NaN point, whose points are the grid's."""
     mesh = returns(Transform.from_2d, *grid)
@@ -200,6 +208,13 @@ def test_from_unstructured_any_input(args):
 
 
 @given(args=UNSTRUCTURED)
+@example(
+    args=(
+        [0.0, 179.99982848268712, 0.0, 179.99982848268712],
+        [0.0, 0.0, 90.0, 90.0],
+        [[0, 1, 3, 2]],
+    )
+)
 def test_from_unstructured_valid_input(args):
     """``from_unstructured`` builds a mesh without a NaN point, of the grid's points."""
     xs, ys, connectivity = args
