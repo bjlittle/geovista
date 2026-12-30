@@ -155,7 +155,7 @@ Every Python file must begin with this header, and include `from __future__ impo
   environments, the docs workflows and the coverage report track the **newest**
   alone, and `mypy`'s `python_version`, the `floors` and `floors-docs` environments and the `floors-pypi` action the **oldest**, so a bump missing any of them leaves that one behind.
 - **Dependencies**: core deps in `requirements/pypi-core.txt`; optional groups in `requirements/pypi-optional-*.txt`, each line carrying its pixi floor (`>=F,<C`). Pixi deps mirrored in `pyproject.toml`, each capped below its next major version, or its next minor before 1.0 (`>=5.0.4,<6`, `>=0.3.1,<0.4`).
-- **CRS coordinates**: PROJ gives and takes geographic axes declared in radians in degrees. Reuse `geovista.transform._angles` for effective angular units, rather than the declared unit factor (#2841). `np.vstack` discards masks even when it returns a `MaskedArray`; fill missing mesh positions with NaN before arithmetic (#2844).
+- **CRS coordinates**: PROJ gives and takes geographic axes declared in radians in degrees. Reuse `geovista.transform._angles` for effective angular units, rather than the declared unit factor (#2841). `np.vstack` discards masks even when it returns a `MaskedArray`; fill missing mesh positions with NaN before arithmetic (#2844). `wrap` moves a longitude within `180 * WRAP_RTOL` (0.0018°) of +180 to −180 in every WGS84 mesh, so compare a round-tripped longitude as `wrap` gives it (#3132).
 - **On/off environment variables** are read with `geovista.config._env_flag`, on only for `true` in any case, as `pyvista` reads `PYVISTA_OFF_SCREEN` (#3042).
 - **VTK's coincident-topology mode is process-wide** (`vtkMapper.SetResolveCoincidentTopology*`): set globally it moved five globe baselines, so `GeoPlotter` switches it on for a map's render alone, from render-window observers (#3063).
 - **Use `pyvista`'s current names, not deprecated ones**: `pyvista` runs this suite against its `main` on every
@@ -180,4 +180,4 @@ Every Python file must begin with this header, and include `from __future__ impo
 
 ---
 
-**Last Updated**: 15 December 2026
+**Last Updated**: 30 December 2026
