@@ -18,7 +18,7 @@ import warnings
 
 import numpy as np
 
-from geovista.common import from_cartesian
+from geovista.common import from_cartesian, wrap
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -103,7 +103,9 @@ def recovered(mesh: pv.PolyData, xs: ArrayLike, ys: ArrayLike) -> None:
     Each point is one of the positions given, and each position is one of the
     points, so a mesh that drops or merges a position fails. A latitude is
     recovered within :data:`ATOL`, and a longitude within it modulo 360, unless its
-    latitude is beyond :data:`POLE`.
+    latitude is beyond :data:`POLE`. A longitude is compared as
+    :func:`geovista.common.wrap` gives it, which moves one within its tolerance of
+    +180 to -180.
 
     Parameters
     ----------
@@ -115,7 +117,7 @@ def recovered(mesh: pv.PolyData, xs: ArrayLike, ys: ArrayLike) -> None:
         The latitudes given.
 
     """
-    given = np.column_stack([np.ravel(xs), np.ravel(ys)]).astype(float)
+    given = np.column_stack([wrap(np.ravel(xs)), np.ravel(ys)]).astype(float)
     points = from_cartesian(mesh)[:, np.newaxis, :2]
     # match[i, j] is whether point i is position j
     dlat = np.abs(given[:, 1] - points[..., 1])

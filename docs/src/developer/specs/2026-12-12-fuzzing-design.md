@@ -256,7 +256,7 @@ for each `geovista` module they cover. Each target has two, as §2 decision 1 se
 | `geodesic.BBox(...).mesh`, `panel`, `wedge` | no NaN point |
 | `geodesic.npoints`, `npoints_by_idx` | the number of points asked for, none NaN, each latitude within ±90° |
 | `geodesic.line` | no NaN point, each latitude within ±90° |
-| `Transform.from_points` | each position recovered through `from_cartesian`: its latitude within 1e-4°, and its longitude within 1e-4° away from a pole |
+| `Transform.from_points` | each position recovered through `from_cartesian`: its latitude within 1e-4°, and its longitude within 1e-4° of the one `wrap` gives, away from a pole. `wrap` moves a longitude within 0.0018° of +180 to −180 ({issue}`3118`) |
 | `Transform.from_1d`, `from_2d`, `from_unstructured` | no NaN point, and the round trip of `from_points` wherever the constructor keeps the given positions as its points |
 
 A property takes no `pytest` fixture, since the harness calls it outside `pytest`; what it
